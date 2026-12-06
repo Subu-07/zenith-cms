@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict --no-check-lock
+
+      - name: Install dependencies
+        uses: ramsey/composer-install@v3
+
+      - name: PHPStan
+        run: composer stan
+
+      - name: Tests
+        run: composer test
+
+      - name: Install Zenith
+        run: |
+          cp .env.example .env
+          vendor/bin/zira zenith:install --no-interaction \
+            --name="CI Admin" --email=ci@example.test --password=ci-password-123
+          vendor/bin/zira route:list
+
+      - name: Serve pages
+        run: |
+          php -S 127.0.0.1:8080 -t public > /dev/null 2>&1 &
+          sleep 1
+          curl --fail -sS http://127.0.0.1:8080/ | grep -q 'Zenith CMS site is running'
+          curl --fail -sS http://127.0.0.1:8080/api/health | grep -q '"ok"'
+          curl --fail -sS http://127.0.0.1:8080/admin/login | grep -q 'zenith-admin'
+
+  admin:
+    name: Admin panel build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      # The admin imports the Impulse client from vendor/ziraphp/impulse.
+      - uses: ramsey/composer-install@v3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: test -f public/build/assets/admin.js && test -f public/build/assets/admin.css

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin · {{ page.props.app.name ?? app_name }}</title>
+    <link rel="stylesheet" href="/build/assets/admin.css?v={{ asset_version|e('url') }}">
+    <script type="module" src="/build/assets/admin.js?v={{ asset_version|e('url') }}"></script>
+</head>
+<body>
+    <div id="{{ root_id }}" data-page="{{ page_payload|e('html_attr') }}"></div>
+    <noscript>The Zenith admin panel needs JavaScript.</noscript>
+</body>
+</html>

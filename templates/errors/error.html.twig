@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+    <p class="status">{{ status }}</p>
+    <h1>{{ title }}</h1>
+    <p class="lead">{{ message }}</p>
+    <p><a href="{{ path('home') }}">Back to the home page</a></p>
+{% endblock %}

@@ -1,0 +1,78 @@
+# Architecture
+
+Zenith CMS is a ZiraPHP application with a layered structure. Each layer may
+depend only on the layers below it.
+
+```
+src/
+  Domain/            business rules; no HTTP code
+    Users/           User, Role, Permission, UserService, AuthService, LoginThrottle
+    Exception/       ValidationException (field => message)
+  Http/              everything that answers a request
+    Admin/           admin panel controllers (Impulse pages, JSON form responses)
+      Support/       AdminResponder, AdminProps (shared page props), AdminMenu, Flash
+    Auth/            Guard: the signed-in user in the session
+    Middleware/      Authenticate
+    Site/            the public website
+  Infrastructure/    adapters to the outside world
+    Session/         SessionInterface, NativeSession, ArraySession (tests)
+  Console/           zenith:install, zenith:user:create
+  Provider/          ZenithServiceProvider wires it all together
+resources/admin/     Vue 3 admin panel (built with Vite into public/build)
+templates/           Twig: site/ for the public site, admin/app.html.twig for the admin shell
+database/migrations/ schema
+config/              configuration; config/testing/ overrides it for PHPUnit
+```
+
+Planned layers: `Domain/Content`, `Domain/Media`, `Http/Api`,
+`Extension/Themes`, `Extension/Plugins` and `Extension/Hooks`.
+
+## Rules
+
+1. **Domain code has no HTTP code.** Services such as `UserService` take arrays
+   and models, enforce every rule, and throw `ValidationException`. The admin
+   panel, the console and (later) the API all call the same services, so a rule
+   cannot be skipped by using another entry point.
+2. **Permissions, not roles, in code.** Code checks `$user->can(Permission::USERS_MANAGE)`.
+   Roles are rows in the `roles` table with a JSON list of permissions, so sites
+   can change what each role may do. `*` grants everything.
+3. **Controllers stay thin.** They authorize (`Guard::authorize()`), read input,
+   call a domain service and return a page or a JSON form response.
+
+## Admin panel requests
+
+Admin pages are [Impulse](https://github.com/Subu-07/ziraphp-impulse) pages.
+The first visit returns the HTML shell (`templates/admin/app.html.twig`) with
+the page object in `data-page`. Later clicks on `<ZiraLink>` fetch only the
+next page object as JSON.
+
+Every page gets shared props from `AdminProps`: `app`, `auth` (the user and
+their permissions), `menu`, `csrf` and `flash`.
+
+Forms are sent by `useForm()` (`resources/admin/lib/form.js`) as POST requests
+with the CSRF token in a header. Controllers answer with `AdminResponder`:
+
+| Outcome | Response | Client |
+| --- | --- | --- |
+| Success | `200 {"redirect": "/admin/users"}` (+ flash message in the session) | visits the URL |
+| Invalid input | `422 {"message": "...", "errors": {"field": "..."}}` | shows errors by the fields |
+| Signed out | `409` with `X-Zira-Location: /admin/login` | full page load |
+
+## Authentication
+
+- `AuthService::attempt()` checks credentials. It verifies a dummy hash for
+  unknown emails, so timing does not reveal which addresses exist. Failures are
+  counted per email address and IP address in `login_attempts`. Five failures
+  lock that pair out for 15 minutes (configurable in `config/zenith.php`).
+- `Guard::login()` regenerates the session id and refreshes the CSRF token.
+  `Guard::user()` reloads the user on every request, so a disabled account is
+  signed out at once.
+- Session cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` over HTTPS
+  (`config/session.php`).
+
+## Tests
+
+`tests/TestCase.php` builds the real application with `config/testing/`, which
+provides an in-memory SQLite database, an in-memory session and in-memory CSRF
+tokens. One application instance handles every request in a test, so a test
+can sign in and then make more requests in the same session.

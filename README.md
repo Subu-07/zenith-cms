@@ -1,0 +1,87 @@
+# Zenith CMS
+
+An open-source content management system built on
+[ZiraPHP](https://github.com/Subu-07/ZiraPHP). Zenith runs a themed website and
+a JSON content API from the same content, managed in a fast Vue admin panel.
+
+> **Status: early development (0.1.0-dev).** Phase 1 (users, roles and the
+> admin panel) is done. Content, media, themes, plugins and the API come next.
+> See the [roadmap](docs/roadmap.md).
+
+## Features
+
+**Available now**
+
+- Admin panel in Vue 3, served by [`ziraphp/impulse`](https://github.com/Subu-07/ziraphp-impulse):
+  page changes without full reloads, and no separate admin API to maintain.
+- Users with roles (administrator, editor, author) and permission checks.
+- Secure sign-in: rate limiting per email address and IP address, session
+  fixation protection, CSRF protection, Argon2/bcrypt hashing with rehash on
+  sign-in, and security headers.
+- Guards against lock-out: you cannot disable, demote or delete yourself, and
+  the last user who can manage users cannot be removed.
+- Install and user management from the command line.
+
+**Planned for 0.1.0:** posts and pages with drafts and revisions, categories
+and tags, a rich-text editor, SEO fields, a media library, themes, plugins
+with hooks, and a read-only content API.
+
+## Requirements
+
+- PHP 8.2 or newer with `pdo_sqlite`, or another PDO driver (MySQL/MariaDB or PostgreSQL)
+- Composer 2
+- Node.js 20 or newer, to build the admin panel
+
+## Install
+
+```shell
+git clone https://github.com/Subu-07/zenith-cms.git
+cd zenith-cms
+composer install
+cp .env.example .env
+npm install
+npm run build
+vendor/bin/zira zenith:install
+composer serve
+```
+
+`zenith:install` creates the database tables and default roles, then asks for
+the first administrator. Open <http://localhost:8080/admin> and sign in.
+
+SQLite is used by default (`var/zenith.sqlite`). For MySQL or PostgreSQL, set
+`DB_CONNECTION` and the `DB_*` values in `.env` before installing.
+
+## Command line
+
+| Command | Does |
+| --- | --- |
+| `vendor/bin/zira zenith:install` | Creates tables and default roles, and the first administrator. Safe to run again after upgrades. |
+| `vendor/bin/zira zenith:user:create --role=editor` | Adds a user. Asks for name, email and password unless you pass `--name`, `--email` and `--password`. |
+| `vendor/bin/zira migrate:status` | Shows which migrations ran. |
+| `vendor/bin/zira route:list` | Lists every route. |
+
+## Development
+
+```shell
+npm run dev        # rebuild the admin panel on every change
+composer serve     # http://localhost:8080
+composer check     # PHPStan and PHPUnit
+```
+
+Read [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is organized, and
+[CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
+
+## Built with
+
+| Package | Used for |
+| --- | --- |
+| [`ziraphp/framework`](https://github.com/Subu-07/ZiraPHP) | Container, HTTP pipeline, routing, events |
+| [`ziraphp/orm`](https://github.com/Subu-07/ziraphp-orm) | Database, models and migrations |
+| [`ziraphp/impulse`](https://github.com/Subu-07/ziraphp-impulse) | The Vue admin panel |
+| [`ziraphp/templating`](https://github.com/Subu-07/ziraphp-templating) | Twig templates for the public site |
+| [`ziraphp/security-basic`](https://github.com/Subu-07/ziraphp-security-basic) | CSRF, password hashing and security headers |
+| [`ziraphp/router`](https://github.com/Subu-07/ziraphp-router), [`console`](https://github.com/Subu-07/ziraphp-console), [`service-provider`](https://github.com/Subu-07/ziraphp-service-provider), [`error-handler`](https://github.com/Subu-07/ziraphp-error-handler), [`logging`](https://github.com/Subu-07/ziraphp-logging) | Routes, CLI, configuration, error pages and logs |
+
+## License
+
+MIT. See [LICENSE](LICENSE).

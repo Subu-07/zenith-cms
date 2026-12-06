@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Zenith\Http\Admin\Support;
+
+use Zenith\Domain\Users\Permission;
+use Zenith\Domain\Users\User;
+
+/**
+ * The admin panel's navigation. Plugins add their own entries with add().
+ */
+final class AdminMenu
+{
+    /** @var array<string, array{label: string, href: string, icon: string, permission: string, order: int}> */
+    private array $items = [];
+
+    public function __construct()
+    {
+        $this->add('dashboard', 'Dashboard', '/admin', 'home', Permission::ADMIN_ACCESS, 0);
+        $this->add('users', 'Users', '/admin/users', 'users', Permission::USERS_MANAGE, 80);
+    }
+
+    /** Add or replace an entry. Lower $order comes first. */
+    public function add(string $key, string $label, string $href, string $icon, string $permission, int $order = 50): void
+    {
+        $this->items[$key] = [
+            'label' => $label,
+            'href' => $href,
+            'icon' => $icon,
+            'permission' => $permission,
+            'order' => $order,
+        ];
+    }
+
+    public function remove(string $key): void
+    {
+        unset($this->items[$key]);
+    }
+
+    /** @return list<array{key: string, label: string, href: string, icon: string}> The entries this user may see. */
+    public function for(User $user): array
+    {
+        $items = array_filter($this->items, static fn (array $item): bool => $user->can($item['permission']));
+        uasort($items, static fn (array $a, array $b): int => $a['order'] <=> $b['order']);
+
+        $menu = [];
+        foreach ($items as $key => $item) {
+            $menu[] = ['key' => $key, 'label' => $item['label'], 'href' => $item['href'], 'icon' => $item['icon']];
+        }
+
+        return $menu;
+    }
+}
