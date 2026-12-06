@@ -1,0 +1,5 @@
+{
+    "title": "Broken",
+    "class": "BrokenPlugin\\BrokenPlugin",
+    "autoload": { "psr-4": { "BrokenPlugin\\": "src/" } }
+}

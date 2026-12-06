@@ -14,5 +14,6 @@ return [
     ],
     'extensions' => [
         ZiraPHP\Security\Twig\CsrfExtension::class,   // csrf_field() and csrf_token()
+        Zenith\Extension\Twig\ZenithTwigExtension::class,  // hook(), theme_asset() and site_nav() for themes
     ],
 ];

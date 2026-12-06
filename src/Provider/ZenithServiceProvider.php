@@ -8,9 +8,17 @@ use Zenith\Console\CreateUserCommand;
 use Zenith\Console\InstallCommand;
 use Zenith\Domain\Media\ImageResizer;
 use Zenith\Domain\Media\MediaService;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+use Twig\Environment;
 use Zenith\Domain\Media\MediaStorage;
+use Zenith\Domain\Settings\Settings;
 use Zenith\Domain\Users\LoginThrottle;
 use Zenith\Domain\Users\UserService;
+use Zenith\Extension\Hooks\Hooks;
+use Zenith\Extension\Plugins\PluginManager;
+use Zenith\Extension\Themes\ThemeManager;
 use Zenith\Http\Admin\Support\AdminMenu;
 use Zenith\Infrastructure\Session\ArraySession;
 use Zenith\Infrastructure\Session\NativeSession;
@@ -30,13 +38,12 @@ use ZiraPHP\ServiceProvider\ServiceProvider;
 final class ZenithServiceProvider extends ServiceProvider
 {
     /**
-     * Controller directories (relative to src/) and their namespaces. The
-     * site goes last: its page route (/{slug}) matches any top-level path.
+     * Controller directories (relative to src/) and their namespaces. Plugin
+     * controllers are loaded between the two: the site goes last, because its
+     * page route (/{slug}) matches any top-level path.
      */
-    private const CONTROLLERS = [
-        'Http/Admin' => 'Zenith\\Http\\Admin',
-        'Http/Site' => 'Zenith\\Http\\Site',
-    ];
+    private const ADMIN_CONTROLLERS = ['Http/Admin', 'Zenith\\Http\\Admin'];
+    private const SITE_CONTROLLERS = ['Http/Site', 'Zenith\\Http\\Site'];
 
     public function register(ContainerInterface $container): void
     {
@@ -98,6 +105,28 @@ final class ZenithServiceProvider extends ServiceProvider
                 $config->int('zenith.media.max_pixels', 40_000_000),
                 $types,
                 $sizes,
+                self::typed($c, EventDispatcherInterface::class),
+            );
+        });
+
+        $container->singleton(Settings::class);
+        $container->singleton(Hooks::class);
+
+        $container->singleton(ThemeManager::class, static fn (ContainerInterface $c): ThemeManager => new ThemeManager(
+            self::path(self::config($c)->string('zenith.themes.directory', 'themes')),
+            self::typed($c, Settings::class),
+            self::config($c)->string('zenith.themes.default', 'default'),
+        ));
+
+        $container->singleton(PluginManager::class, static function (ContainerInterface $c): PluginManager {
+            $always = array_values(array_filter(self::config($c)->array('zenith.plugins.always_enabled', []), is_string(...)));
+
+            return new PluginManager(
+                self::path(self::config($c)->string('zenith.plugins.directory', 'plugins')),
+                self::typed($c, Settings::class),
+                $always,
+                $c->has(LoggerInterface::class) ? self::typed($c, LoggerInterface::class) : null,
+                dirname(__DIR__, 2) . '/var/cache/routes.php',
             );
         });
     }
@@ -109,7 +138,19 @@ final class ZenithServiceProvider extends ServiceProvider
         // Configure the session cookie before CSRF protection or anything else starts the session.
         $container->get(SessionInterface::class);
 
-        $this->routes($application);
+        try {
+            self::typed($container, ThemeManager::class)->configure(self::typed($container, Environment::class));
+        } catch (RuntimeException $e) {
+            // The admin panel still works without a theme; the site shows the error.
+            if ($container->has(LoggerInterface::class)) {
+                self::typed($container, LoggerInterface::class)->error($e->getMessage(), ['exception' => $e]);
+            }
+        }
+
+        $plugins = self::typed($container, PluginManager::class);
+        $plugins->boot($container, self::typed($container, Hooks::class));
+
+        $this->routes($application, $plugins->routeDirectories());
 
         if ($container->bound(CommandCollection::class)) {
             self::typed($container, CommandCollection::class)->add(InstallCommand::class, CreateUserCommand::class);
@@ -120,7 +161,8 @@ final class ZenithServiceProvider extends ServiceProvider
      * Routes come from #[Get], #[Post]... attributes on the controllers. Web
      * requests use the route cache when "vendor/bin/zira route:cache" wrote one.
      */
-    private function routes(ApplicationInterface $application): void
+    /** @param list<array{directory: string, namespace: string}> $pluginRoutes */
+    private function routes(ApplicationInterface $application, array $pluginRoutes): void
     {
         $router = $application->getRouter();
         if (PHP_SAPI !== 'cli') {
@@ -131,9 +173,19 @@ final class ZenithServiceProvider extends ServiceProvider
         }
 
         $loader = new AttributeLoader();
-        foreach (self::CONTROLLERS as $directory => $namespace) {
-            $loader->loadDirectory($router, dirname(__DIR__) . '/' . $directory, $namespace);
+        $loader->loadDirectory($router, dirname(__DIR__) . '/' . self::ADMIN_CONTROLLERS[0], self::ADMIN_CONTROLLERS[1]);
+        foreach ($pluginRoutes as $routes) {
+            $loader->loadDirectory($router, $routes['directory'], $routes['namespace']);
         }
+        $loader->loadDirectory($router, dirname(__DIR__) . '/' . self::SITE_CONTROLLERS[0], self::SITE_CONTROLLERS[1]);
+    }
+
+    /** A configured folder: absolute, or relative to the project root. */
+    private static function path(string $directory): string
+    {
+        $isAbsolute = str_starts_with($directory, '/') || preg_match('~^[A-Za-z]:[\\\\/]~', $directory) === 1;
+
+        return $isAbsolute ? rtrim($directory, '/') : dirname(__DIR__, 2) . '/' . trim($directory, '/');
     }
 
     private static function config(ContainerInterface $container): ConfigInterface

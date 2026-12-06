@@ -8,28 +8,39 @@ src/
   Domain/            business rules; no HTTP code
     Users/           User, Role, Permission, UserService, AuthService, LoginThrottle
     Content/         Post (posts and pages), Term, Revision, ContentService, TermService,
-                     ContentPolicy, ContentSanitizer, Slugger
-    Media/           Media, MediaService, MediaPolicy, ImageResizer, MediaStorage (interface)
+                     ContentPolicy, ContentSanitizer, Slugger; Event/ PostSaved, PostDeleted
+    Media/           Media, MediaService, MediaPolicy, ImageResizer, MediaStorage (interface);
+                     Event/ MediaUploaded, MediaDeleted
+    Settings/        Settings: site settings stored as JSON in the settings table
     Exception/       ValidationException (field => message)
+  Extension/         how themes and plugins change Zenith
+    Hooks/           Hooks (events and filters), Filter (the filter names)
+    Themes/          Theme, ThemeManager (finds themes, sets Twig's @theme paths)
+    Plugins/         Plugin (base class), PluginManifest, PluginContext, PluginManager
+    Twig/            ZenithTwigExtension: hook(), theme_asset(), site_nav()
   Http/              everything that answers a request
     Admin/           admin panel controllers (Impulse pages, JSON form responses)
       Support/       AdminResponder, AdminProps (shared page props), AdminMenu, Flash
     Auth/            Guard: the signed-in user in the session
     Middleware/      Authenticate
-    Site/            the public website: SiteController, SiteRenderer
+    Site/            the public website: SiteController, SiteRenderer, ThemeAssetController
   Infrastructure/    adapters to the outside world
     Session/         SessionInterface, NativeSession, ArraySession (tests)
     Storage/         LocalMediaStorage: uploads in public/uploads
   Console/           zenith:install, zenith:user:create
   Provider/          ZenithServiceProvider wires it all together
+themes/              site themes (default, midnight); see docs/themes.md
+plugins/             plugins (reading-time); see docs/plugins.md
 resources/admin/     Vue 3 admin panel (built with Vite into public/build)
-templates/           Twig: site/ for the public site, admin/app.html.twig for the admin shell
+templates/           Twig: admin/app.html.twig (admin shell) and error pages
 database/migrations/ schema
 config/              configuration; config/testing/ overrides it for PHPUnit
 ```
 
-Planned layers: `Http/Api`,
-`Extension/Themes`, `Extension/Plugins` and `Extension/Hooks`.
+Layers from the bottom: Domain, Infrastructure, Extension, Http. Domain code
+announces what happened with PSR-14 events and knows nothing about plugins.
+
+Planned: `Http/Api` for the content API.
 
 ## Rules
 
@@ -77,6 +88,30 @@ with the CSRF token in a header. Controllers answer with `AdminResponder`:
   see and edit only their own posts, and cannot delete them once published.
 - Pages live at `/{slug}`, a catch-all route with low priority, so slugs such
   as `admin` or `blog` are reserved.
+
+## Themes and plugins
+
+Both are loaded in `ZenithServiceProvider::boot()`, in this order:
+
+1. `ThemeManager::configure()` points Twig's `@theme` namespace at the active
+   theme, its parents and finally the `default` theme, so a lookup of
+   `@theme/post.html.twig` falls through the chain. Each theme is also
+   registered as `@theme-<name>`. Theme files in `assets/` are served by
+   `ThemeAssetController` at `/themes/{name}/{path}`, with path checks and an
+   allow-list of file types.
+2. `PluginManager::boot()` calls `register()` on every enabled plugin, then
+   `boot()`. A plugin that throws is recorded and skipped. The enabled list
+   is the `plugins.enabled` setting plus `zenith.plugins.always_enabled`.
+3. Routes load in three groups: admin controllers, plugin controllers, then
+   the site. The site's page route `/{slug}` must come last because it matches
+   any single path segment; the router matches in registration order.
+
+Changing the enabled plugins deletes the route cache (`var/cache/routes.php`),
+which would otherwise keep the old plugin routes.
+
+`Hooks::on()` registers PSR-14 listeners with ZiraPHP's listener registry.
+`Hooks::applyFilters()` is Zenith's own: filters change values the site
+renders, and themes print HTML filters with `{{ hook('name') }}`.
 
 ## Media
 

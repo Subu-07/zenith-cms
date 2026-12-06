@@ -7,6 +7,9 @@ namespace Zenith\Domain\Content;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Zenith\Domain\Content\Event\PostDeleted;
+use Zenith\Domain\Content\Event\PostSaved;
 use Zenith\Domain\Exception\ValidationException;
 use Zenith\Domain\Users\User;
 use ZiraPHP\Orm\Connection;
@@ -28,6 +31,7 @@ final class ContentService
         private readonly ContentSanitizer $sanitizer,
         private readonly ContentPolicy $policy,
         private readonly TermService $terms,
+        private readonly EventDispatcherInterface $events,
     ) {
     }
 
@@ -46,13 +50,14 @@ final class ContentService
         $post->forceFill(['type' => $type]);
         $attributes = $this->validate($post, $data, $author);
 
-        return $this->connection->transaction(function () use ($post, $attributes, $data, $author): Post {
+        $this->connection->transaction(function () use ($post, $attributes, $data, $author): void {
             $post->forceFill([...$attributes, 'author_id' => $author->id]);
             $post->save();
             $this->syncTerms($post, $data);
-
-            return $post;
         });
+        $this->events->dispatch(new PostSaved($post, true, $author));
+
+        return $post;
     }
 
     /**
@@ -63,7 +68,7 @@ final class ContentService
     {
         $attributes = $this->validate($post, $data, $editor);
 
-        return $this->connection->transaction(function () use ($post, $attributes, $data, $editor): Post {
+        $this->connection->transaction(function () use ($post, $attributes, $data, $editor): void {
             $changed = $attributes['title'] !== $post->title
                 || $attributes['body'] !== $post->body
                 || $attributes['excerpt'] !== $post->excerpt;
@@ -74,14 +79,16 @@ final class ContentService
             $post->forceFill($attributes);
             $post->save();
             $this->syncTerms($post, $data);
-
-            return $post;
         });
+        $this->events->dispatch(new PostSaved($post, false, $editor));
+
+        return $post;
     }
 
     public function delete(Post $post): void
     {
         $post->delete();
+        $this->events->dispatch(new PostDeleted($post));
     }
 
     /** Bring back an earlier version. The current version becomes a revision itself, so this can be undone. */
@@ -91,13 +98,14 @@ final class ContentService
             throw new ValidationException(['revision' => 'This revision belongs to another post.']);
         }
 
-        return $this->connection->transaction(function () use ($post, $revision, $editor): Post {
+        $this->connection->transaction(function () use ($post, $revision, $editor): void {
             $this->saveRevision($post, $editor);
             $post->forceFill(['title' => $revision->title, 'excerpt' => $revision->excerpt, 'body' => $revision->body]);
             $post->save();
-
-            return $post;
         });
+        $this->events->dispatch(new PostSaved($post, false, $editor));
+
+        return $post;
     }
 
     /** @return list<Revision> Newest first. */

@@ -1,4 +1,4 @@
-{% extends 'site/layout.html.twig' %}
+{% extends '@theme/layout.html.twig' %}
 
 {% block content %}
     <article class="entry">
@@ -8,7 +8,7 @@
             <img class="featured-image" src="{{ post.featured_image }}" alt="">
         {% endif %}
 
-        {# The body was cleaned by ContentSanitizer when it was saved. #}
+        {# The body was cleaned by ContentSanitizer when it was saved, then passed through the content.html filter. #}
         <div class="entry-body">{{ post.body|raw }}</div>
     </article>
 {% endblock %}

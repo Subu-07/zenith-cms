@@ -1,4 +1,4 @@
-{% extends 'site/layout.html.twig' %}
+{% extends '@theme/layout.html.twig' %}
 
 {% block content %}
     <article class="entry">
@@ -8,6 +8,7 @@
                 {% if post.published_at %}<time datetime="{{ post.published_at|date('c') }}">{{ post.published_at|date('F j, Y') }}</time>{% endif %}
                 {% if post.author %} · {{ post.author }}{% endif %}
                 {% for category in categories %}{{ loop.first ? ' · ' : ', ' }}<a href="{{ category.url }}">{{ category.name }}</a>{% endfor %}
+                {{ hook('post.meta', post) }}
             </p>
         </header>
 
@@ -15,8 +16,10 @@
             <img class="featured-image" src="{{ post.featured_image }}" alt="">
         {% endif %}
 
-        {# The body was cleaned by ContentSanitizer when it was saved. #}
+        {# The body was cleaned by ContentSanitizer when it was saved, then passed through the content.html filter. #}
         <div class="entry-body">{{ post.body|raw }}</div>
+
+        {{ hook('post.after', post) }}
 
         {% if tags is not empty %}
             <footer class="tags">

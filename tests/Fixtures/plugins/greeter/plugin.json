@@ -1,0 +1,6 @@
+{
+    "title": "Greeter",
+    "description": "Test plugin that is not enabled.",
+    "class": "GreeterPlugin\\GreeterPlugin",
+    "autoload": { "psr-4": { "GreeterPlugin\\": "src/" } }
+}

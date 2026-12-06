@@ -1,4 +1,4 @@
-/* Default look of the public site. Themes replace this in a later release. */
+/* The default look of the public site. Child themes can add a stylesheet on top of this one. */
 *, *::before, *::after { box-sizing: border-box; }
 
 body {

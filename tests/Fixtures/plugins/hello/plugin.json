@@ -1,0 +1,8 @@
+{
+    "title": "Hello",
+    "description": "Test plugin: a route, filters, an event listener and a template.",
+    "version": "0.1.0",
+    "author": "Tests",
+    "class": "HelloPlugin\\HelloPlugin",
+    "autoload": { "psr-4": { "HelloPlugin\\": "src/" } }
+}

@@ -22,6 +22,8 @@ final class AdminMenu
         $this->add('pages', 'Pages', '/admin/pages', 'page', Permission::PAGES_MANAGE, 20);
         $this->add('taxonomy', 'Categories & tags', '/admin/taxonomy', 'tag', Permission::TAXONOMY_MANAGE, 30);
         $this->add('media', 'Media', '/admin/media', 'media', Permission::MEDIA_UPLOAD, 40);
+        $this->add('themes', 'Themes', '/admin/themes', 'theme', Permission::THEMES_MANAGE, 60);
+        $this->add('plugins', 'Plugins', '/admin/plugins', 'plugin', Permission::PLUGINS_MANAGE, 70);
         $this->add('users', 'Users', '/admin/users', 'users', Permission::USERS_MANAGE, 80);
     }
 

@@ -24,13 +24,13 @@
 - [x] Image thumbnails
 - [x] Media library, and a media picker in the editor
 
-## Phase 4: Themes and plugins
+## Phase 4: Themes and plugins (done)
 
-- Themes in `themes/<name>/theme.json` with Twig templates; switch themes in the admin
-- Plugins in `plugins/<name>/plugin.json`, each a service provider
-- Hooks on top of ZiraPHP's PSR-14 events: actions and filters for content,
-  rendering, the admin menu and permissions
-- An example plugin
+- [x] Themes in `themes/<name>/theme.json` with Twig templates; switch themes in the admin
+- [x] Child themes that inherit templates and assets
+- [x] Plugins in `plugins/<name>/plugin.json`, enabled in the admin
+- [x] Events (PSR-14) and filters for content, rendering and the admin menu
+- [x] An example plugin (Reading time) and guides for theme and plugin authors
 
 ## Phase 5: API and release
 

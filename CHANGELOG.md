@@ -30,5 +30,17 @@ All notable changes to Zenith CMS are documented here. The format follows
 - Media picker in the editor, for images in content and for featured images.
 - `MediaStorage` interface, with a local implementation, so plugins can store
   uploads elsewhere.
+- Themes in `themes/<name>/` with `theme.json`, Twig templates and assets,
+  chosen in the admin panel. Child themes inherit templates and assets from
+  their parent. The site templates moved into the `default` theme, and a dark
+  `midnight` child theme ships as an example.
+- Plugins in `plugins/<name>/` with `plugin.json`, enabled in the admin panel.
+  Plugins listen to events (`PostSaved`, `PostDeleted`, `MediaUploaded`,
+  `MediaDeleted`), change the site through filters (`site.head`, `site.nav`,
+  `site.seo`, `content.html`, `post.meta`...), and add routes, templates and
+  admin menu entries. A plugin that fails to load is skipped and reported.
+- Example plugin: Reading time.
+- A `settings` table for site settings such as the theme and enabled plugins.
+- Guides: `docs/themes.md` and `docs/plugins.md`.
 - A router script for PHP's built-in server, so `composer serve` passes paths
   such as `/feed.xml` to Zenith.

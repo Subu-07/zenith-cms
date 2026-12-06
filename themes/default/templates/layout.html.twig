@@ -15,7 +15,8 @@
     {% if seo.description %}<meta property="og:description" content="{{ seo.description }}">{% endif %}
     {% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
     <meta name="twitter:card" content="{{ seo.image ? 'summary_large_image' : 'summary' }}">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    {% block styles %}<link rel="stylesheet" href="{{ theme_asset('site.css') }}">{% endblock %}
+    {{ hook('site.head', seo) }}
 </head>
 <body>
     {% if preview|default(false) %}
@@ -25,8 +26,7 @@
         <div class="wrap">
             <a class="site-name" href="/">{{ seo.site_name }}</a>
             <nav aria-label="Site">
-                <a href="/blog">Blog</a>
-                <a href="/feed.xml">RSS</a>
+                {% for item in site_nav() %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
             </nav>
         </div>
     </header>
@@ -36,7 +36,8 @@
     </main>
 
     <footer class="site-footer">
-        <div class="wrap">Powered by <a href="https://github.com/Subu-07/zenith-cms">Zenith CMS</a></div>
+        <div class="wrap">{% block footer %}Powered by <a href="https://github.com/Subu-07/zenith-cms">Zenith CMS</a>{% endblock %}</div>
     </footer>
+    {{ hook('site.footer') }}
 </body>
 </html>

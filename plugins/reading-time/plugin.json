@@ -1,0 +1,12 @@
+{
+    "title": "Reading time",
+    "description": "Shows how many minutes a post takes to read, next to its date. A small example of a Zenith plugin.",
+    "version": "1.0.0",
+    "author": "Zenith CMS",
+    "class": "Zenith\\Plugins\\ReadingTime\\ReadingTimePlugin",
+    "autoload": {
+        "psr-4": {
+            "Zenith\\Plugins\\ReadingTime\\": "src/"
+        }
+    }
+}

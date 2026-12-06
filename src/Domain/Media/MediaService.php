@@ -6,8 +6,11 @@ namespace Zenith\Domain\Media;
 
 use DateTimeInterface;
 use finfo;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Throwable;
 use Zenith\Domain\Exception\ValidationException;
+use Zenith\Domain\Media\Event\MediaDeleted;
+use Zenith\Domain\Media\Event\MediaUploaded;
 use Zenith\Domain\Users\User;
 use ZiraPHP\Orm\Connection;
 
@@ -32,6 +35,7 @@ final class MediaService
         private readonly int $maxPixels,
         private readonly array $types,
         private readonly array $sizes,
+        private readonly ?EventDispatcherInterface $events = null,
     ) {
     }
 
@@ -102,6 +106,7 @@ final class MediaService
             'uploaded_by' => $uploader->id,
         ]);
         $media->save();
+        $this->events?->dispatch(new MediaUploaded($media));
 
         return $media;
     }
@@ -129,6 +134,7 @@ final class MediaService
         foreach ($media->files() as $path) {
             $this->storage->delete($path);
         }
+        $this->events?->dispatch(new MediaDeleted($media));
     }
 
     public function url(Media $media, ?string $size = null): string

@@ -40,4 +40,18 @@ return [
             'medium' => [1200, 1200],
         ],
     ],
+
+    'themes' => [
+        // Themes live in this folder (relative to the project root), one folder per theme.
+        'directory' => 'themes',
+        // Used when no theme was chosen, and for templates other themes do not have.
+        'default' => 'default',
+    ],
+
+    'plugins' => [
+        'directory' => 'plugins',
+        // Plugins that are always on, whatever the admin panel says. For sites
+        // that manage plugins in code: they cannot be disabled in the admin panel.
+        'always_enabled' => [],
+    ],
 ];

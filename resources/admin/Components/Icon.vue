@@ -42,6 +42,8 @@ const ICONS = {
   copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
   close: ['M6 6l12 12', 'M18 6 6 18'],
   trash: ['M4 7h16', 'M9 7V4h6v3', 'm6 7 1 13h10l1-13'],
+  theme: ['M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-.9-.7-1.3-.7-2.1 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-5-4-9-9-9Z', 'M7.5 11.5h.01', 'M10.5 7.5h.01', 'M15.5 8.5h.01'],
+  plugin: ['M9 3v5', 'M15 3v5', 'M6 8h12v3a6 6 0 0 1-12 0Z', 'M12 17v4'],
 };
 
 const paths = computed(() => ICONS[props.name] ?? ICONS.home);

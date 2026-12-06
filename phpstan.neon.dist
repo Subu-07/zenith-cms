@@ -9,4 +9,5 @@ parameters:
         - bin/dev-router.php
         - public/index.php
         - src
+        - plugins
         - tests

@@ -9,12 +9,14 @@ use Zenith\Domain\Content\ContentSanitizer;
 use Zenith\Domain\Content\Post;
 use Zenith\Domain\Content\Term;
 use Zenith\Domain\Content\TermService;
+use Zenith\Extension\Hooks\Filter;
+use Zenith\Extension\Hooks\Hooks;
 use ZiraPHP\ServiceProvider\Config\ConfigInterface;
 use ZiraPHP\Templating\View;
 
 /**
- * Renders content with the site templates (templates/site). Shared by the
- * public pages and the admin preview, so a preview looks exactly like the
+ * Renders content with the active theme's templates ("@theme/..."). Shared by
+ * the public pages and the admin preview, so a preview looks exactly like the
  * real page.
  */
 final class SiteRenderer
@@ -23,6 +25,7 @@ final class SiteRenderer
         private readonly View $view,
         private readonly TermService $terms,
         private readonly ConfigInterface $config,
+        private readonly Hooks $hooks,
     ) {
     }
 
@@ -30,8 +33,12 @@ final class SiteRenderer
     {
         $terms = $post->isPage() ? [Term::CATEGORY => [], Term::TAG => []] : $this->terms->termsOf($post);
 
-        $response = $this->view->render($post->isPage() ? 'site/page.html.twig' : 'site/post.html.twig', [
-            'post' => $this->postData($post),
+        $data = $this->postData($post);
+        $body = $this->hooks->applyFilters(Filter::CONTENT_HTML, $data['body'], $post);
+        $data['body'] = is_string($body) ? $body : '';
+
+        $response = $this->view->render($post->isPage() ? '@theme/page.html.twig' : '@theme/post.html.twig', [
+            'post' => $data,
             'categories' => array_map(static fn (Term $t): array => $t->summary(), $terms[Term::CATEGORY]),
             'tags' => array_map(static fn (Term $t): array => $t->summary(), $terms[Term::TAG]),
             'preview' => $preview,
@@ -64,7 +71,7 @@ final class SiteRenderer
             $title .= sprintf(' (page %d)', $pagination['page']);
         }
 
-        return $this->view->render('site/list.html.twig', [
+        return $this->view->render('@theme/list.html.twig', [
             'posts' => array_map(fn (Post $post): array => $this->postData($post), $posts),
             'pagination' => $pagination,
             'path' => $path,
@@ -96,7 +103,11 @@ final class SiteRenderer
         ];
     }
 
-    /** @return array{title: string, description: string|null, canonical: string, image: string|null, type: string, noindex: bool, site_name: string} */
+    /**
+     * The page's title and meta tags, after the site.seo filter.
+     *
+     * @return array<string, mixed>
+     */
     private function seo(string $title, ?string $description, string $path, ?string $image, string $type, bool $noindex = false, bool $appendSiteName = true): array
     {
         $siteName = $this->siteName();
@@ -105,7 +116,7 @@ final class SiteRenderer
             $image = $base . $image;
         }
 
-        return [
+        $seo = [
             'title' => $appendSiteName && $title !== $siteName ? $title . ' · ' . $siteName : $title,
             'description' => $description === null || $description === '' ? null : $description,
             'canonical' => $base . $path,
@@ -114,6 +125,10 @@ final class SiteRenderer
             'noindex' => $noindex,
             'site_name' => $siteName,
         ];
+        $filtered = $this->hooks->applyFilters(Filter::SITE_SEO, $seo);
+
+        // A plugin may change values, but the template needs every key.
+        return is_array($filtered) ? [...$seo, ...$filtered] : $seo;
     }
 
     private function siteName(): string
