@@ -36,6 +36,12 @@ const ICONS = {
   redo: ['M21 7v6h-6', 'M3 17a9 9 0 0 1 15-6.7L21 13'],
   rule: ['M3 12h18'],
   history: ['M3 3v5h5', 'M3.05 13A9 9 0 1 0 6 5.3L3 8', 'M12 7v5l4 2'],
+  media: ['M8 3h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M3 7v13a1 1 0 0 0 1 1h13', 'm21 13-4-4-6 6', 'M11.5 8.5h.01'],
+  upload: ['M12 16V4', 'm7 9 5-5 5 5', 'M4 20h16'],
+  file: ['M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z', 'M14 3v5h5'],
+  copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
+  close: ['M6 6l12 12', 'M18 6 6 18'],
+  trash: ['M4 7h16', 'M9 7V4h6v3', 'm6 7 1 13h10l1-13'],
 };
 
 const paths = computed(() => ICONS[props.name] ?? ICONS.home);

@@ -28,15 +28,17 @@
       <button type="button" class="tool" title="Redo" aria-label="Redo" :disabled="!editor.can().redo()" @click="chain().redo().run()"><Icon name="redo" /></button>
     </div>
     <EditorContent :editor="editor" class="editor-content" />
+    <MediaPicker ref="picker" allow-url @select="placeImage" @url="imageFromUrl" />
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useEditor, EditorContent } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Icon from './Icon.vue';
+import MediaPicker from './MediaPicker.vue';
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -105,7 +107,19 @@ function editLink() {
   chain().extendMarkRange('link').setLink({ href: href.trim() }).run();
 }
 
+const picker = ref(null);
+
 function insertImage() {
+  picker.value.open();
+}
+
+// Content images use the medium copy when there is one: the original may be a large photo.
+function placeImage(media) {
+  const src = media.sizes?.medium?.url ?? media.url;
+  chain().setImage({ src, alt: media.alt }).run();
+}
+
+function imageFromUrl() {
   const src = window.prompt('Image address (https://…)');
   if (!src || !src.trim()) return;
   const alt = window.prompt('Describe the image for people who cannot see it (alt text)') ?? '';

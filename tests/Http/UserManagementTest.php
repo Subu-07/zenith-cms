@@ -21,7 +21,7 @@ final class UserManagementTest extends TestCase
         self::assertIsArray($page['props']);
         self::assertCount(1, $page['props']['users']);
         self::assertSame('author@example.test', $page['props']['users'][0]['email']);
-        self::assertSame(['dashboard', 'posts', 'pages', 'taxonomy', 'users'], array_column($page['props']['menu'], 'key'));
+        self::assertSame(['dashboard', 'posts', 'pages', 'taxonomy', 'media', 'users'], array_column($page['props']['menu'], 'key'));
     }
 
     public function testAuthorsCannotManageUsers(): void
@@ -34,7 +34,7 @@ final class UserManagementTest extends TestCase
 
         $menu = self::json($this->visit('/admin'))['props'];
         self::assertIsArray($menu);
-        self::assertSame(['dashboard', 'posts'], array_column($menu['menu'], 'key'));
+        self::assertSame(['dashboard', 'posts', 'media'], array_column($menu['menu'], 'key'));
     }
 
     public function testAdministratorsAddUsers(): void

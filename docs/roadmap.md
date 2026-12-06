@@ -18,11 +18,11 @@
 - [x] Slugs, excerpts and SEO fields (title, description, Open Graph)
 - [x] Public site: blog, pages, archives and RSS feed (themes follow in Phase 4)
 
-## Phase 3: Media
+## Phase 3: Media (done)
 
-- Uploads with type and size checks
-- Image thumbnails
-- Media library, and a media picker in the editor
+- [x] Uploads with type and size checks
+- [x] Image thumbnails
+- [x] Media library, and a media picker in the editor
 
 ## Phase 4: Themes and plugins
 

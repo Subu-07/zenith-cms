@@ -1,0 +1,13 @@
+# Uploaded files are only ever served as files, never run as code.
+# Zenith already refuses scripts and gives every upload a random name with an
+# extension that matches its content; this is a second line of defence.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<FilesMatch "\.(?i:php\d*|phtml|phar|pht|cgi|pl|py|sh|html?|svgz?|js)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

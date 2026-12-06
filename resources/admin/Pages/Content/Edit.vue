@@ -105,12 +105,18 @@
 
         <section class="card side-box" aria-labelledby="image-heading">
           <h3 id="image-heading">Featured image</h3>
-          <FormField id="featured_image" label="Image address" :error="form.errors.featured_image" hint="https:// address or a path such as /images/cover.jpg.">
+          <FormField id="featured_image" label="Image address" :error="form.errors.featured_image" hint="Choose from the library, or enter an https:// address.">
             <template #default="{ id, describedby }">
               <input :id="id" v-model="form.data.featured_image" type="text" maxlength="500" :aria-describedby="describedby">
             </template>
           </FormField>
           <img v-if="imagePreview" :src="imagePreview" alt="" class="image-preview">
+          <div class="side-actions">
+            <button type="button" class="button button-small" @click="featuredPicker.open()"><Icon name="media" /> Choose from library</button>
+            <button v-if="form.data.featured_image" type="button" class="button button-small" @click="form.data.featured_image = ''">Remove</button>
+          </div>
+          <MediaPicker ref="featuredPicker" title="Choose a featured image" confirm-label="Use this image" :with-alt="false"
+                       @select="form.data.featured_image = $event.sizes?.medium?.url ?? $event.url" />
         </section>
 
         <section v-if="post && revisions.length" class="card side-box" aria-labelledby="revisions-heading">
@@ -137,6 +143,7 @@ import { useZiraPage } from '../../../../vendor/ziraphp/impulse/resources/js/ind
 import AdminLayout from '../../Layouts/AdminLayout.vue';
 import FormField from '../../Components/FormField.vue';
 import Icon from '../../Components/Icon.vue';
+import MediaPicker from '../../Components/MediaPicker.vue';
 import RichEditor from '../../Components/RichEditor.vue';
 import { useForm } from '../../lib/form.js';
 import { formatDate, fromLocalInput, toLocalInput } from '../../lib/dates.js';
@@ -159,6 +166,7 @@ const remove = useForm();
 const restore = useForm();
 const publishedAt = ref('');
 const tagsText = ref('');
+const featuredPicker = ref(null);
 const slugTouched = ref(false);
 
 // The same component stays mounted when saving redirects back to this page,

@@ -9,6 +9,7 @@ src/
     Users/           User, Role, Permission, UserService, AuthService, LoginThrottle
     Content/         Post (posts and pages), Term, Revision, ContentService, TermService,
                      ContentPolicy, ContentSanitizer, Slugger
+    Media/           Media, MediaService, MediaPolicy, ImageResizer, MediaStorage (interface)
     Exception/       ValidationException (field => message)
   Http/              everything that answers a request
     Admin/           admin panel controllers (Impulse pages, JSON form responses)
@@ -18,6 +19,7 @@ src/
     Site/            the public website: SiteController, SiteRenderer
   Infrastructure/    adapters to the outside world
     Session/         SessionInterface, NativeSession, ArraySession (tests)
+    Storage/         LocalMediaStorage: uploads in public/uploads
   Console/           zenith:install, zenith:user:create
   Provider/          ZenithServiceProvider wires it all together
 resources/admin/     Vue 3 admin panel (built with Vite into public/build)
@@ -26,7 +28,7 @@ database/migrations/ schema
 config/              configuration; config/testing/ overrides it for PHPUnit
 ```
 
-Planned layers: `Domain/Media`, `Http/Api`,
+Planned layers: `Http/Api`,
 `Extension/Themes`, `Extension/Plugins` and `Extension/Hooks`.
 
 ## Rules
@@ -75,6 +77,23 @@ with the CSRF token in a header. Controllers answer with `AdminResponder`:
   see and edit only their own posts, and cannot delete them once published.
 - Pages live at `/{slug}`, a catch-all route with low priority, so slugs such
   as `admin` or `blog` are reserved.
+
+## Media
+
+- `MediaService::store()` takes a local file. It detects the type with
+  `finfo` from the content and accepts only the types in `zenith.media.types`
+  (no SVG). The stored name is random (`2026/12/3f9a1c0b7d2e4f61.jpg`) and its
+  extension comes from the detected type, so an upload can never be a script.
+- Images over `zenith.media.max_pixels` are refused before GD decodes them.
+  `ImageResizer` makes a copy for each entry in `zenith.media.sizes` (thumb,
+  medium) when the image is larger, and turns JPEG photos upright first.
+- Files go through the `MediaStorage` interface. `LocalMediaStorage` writes to
+  `public/uploads`; another implementation can be bound in the container.
+- `MediaPolicy`: everyone who may upload sees the whole library, but only
+  people with `media.manage` change or delete other people's files.
+- The admin panel uploads with `XMLHttpRequest` (`resources/admin/lib/upload.js`)
+  for progress. `/admin/media/library` and `/admin/media/{id}` answer with JSON
+  for the media picker.
 
 ## Authentication
 

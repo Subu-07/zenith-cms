@@ -23,5 +23,12 @@ All notable changes to Zenith CMS are documented here. The format follows
 - Categories and tags, managed in the admin panel.
 - Public site: home and blog lists with pagination, post and page views,
   category and tag archives, and an RSS feed.
+- Media library: uploads with progress (drag and drop), type detection from
+  the content, random file names, size and pixel limits, thumbnail and medium
+  copies made with GD (photos turned upright from EXIF), alt text, search,
+  filters, and a usage count before deleting.
+- Media picker in the editor, for images in content and for featured images.
+- `MediaStorage` interface, with a local implementation, so plugins can store
+  uploads elsewhere.
 - A router script for PHP's built-in server, so `composer serve` passes paths
   such as `/feed.xml` to Zenith.

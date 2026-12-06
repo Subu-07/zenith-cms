@@ -13,4 +13,31 @@ return [
         'per_page' => 20,
         'min_password_length' => 10,
     ],
+
+    'media' => [
+        // Where uploads are stored (relative to the project root) and the URL they are served from.
+        'directory' => 'public/uploads',
+        'url' => '/uploads',
+        // Largest upload in bytes. PHP's upload_max_filesize and post_max_size must allow it too.
+        'max_size' => 10 * 1024 * 1024,
+        // Images with more pixels than this are refused: resizing them would need too much memory.
+        'max_pixels' => 40_000_000,
+        // Allowed file types: MIME type (detected from the content, not the name) => extension.
+        // SVG is left out on purpose: SVG files can carry scripts.
+        'types' => [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+            'application/pdf' => 'pdf',
+            'audio/mpeg' => 'mp3',
+            'video/mp4' => 'mp4',
+            'video/webm' => 'webm',
+        ],
+        // Smaller copies made of each image: name => [max width, max height].
+        'sizes' => [
+            'thumb' => [400, 400],
+            'medium' => [1200, 1200],
+        ],
+    ],
 ];

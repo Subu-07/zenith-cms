@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Zenith\Tests;
 
 use Nyholm\Psr7\ServerRequest;
+use Nyholm\Psr7\Stream;
+use Nyholm\Psr7\UploadedFile;
 use PHPUnit\Framework\TestCase as BaseTestCase;
 use Psr\Http\Message\ResponseInterface;
 use Zenith\Domain\Users\Role;
@@ -93,6 +95,24 @@ abstract class TestCase extends BaseTestCase
             'X-Zira-Impulse' => 'true',
             'Accept' => 'application/json',
         ], $body);
+    }
+
+    /**
+     * A file upload, as the admin panel sends it: multipart, field "file", with a valid CSRF token.
+     *
+     * @param array<string, mixed> $fields
+     */
+    protected function upload(string $uri, string $contents, string $filename, array $fields = []): ResponseInterface
+    {
+        $request = (new ServerRequest('POST', $uri, [
+            'X-CSRF-Token' => $this->service(CsrfTokenManager::class)->getToken(),
+            'X-Zira-Impulse' => 'true',
+            'Accept' => 'application/json',
+        ], null, '1.1', ['REMOTE_ADDR' => '203.0.113.7']))
+            ->withParsedBody($fields)
+            ->withUploadedFiles(['file' => new UploadedFile(Stream::create($contents), strlen($contents), UPLOAD_ERR_OK, $filename)]);
+
+        return $this->app()->handle($request);
     }
 
     protected function createUser(string $role = 'administrator', string $email = 'admin@example.test', string $status = User::STATUS_ACTIVE): User

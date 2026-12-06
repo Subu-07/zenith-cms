@@ -4,8 +4,8 @@ An open-source content management system built on
 [ZiraPHP](https://github.com/Subu-07/ZiraPHP). Zenith runs a themed website and
 a JSON content API from the same content, managed in a fast Vue admin panel.
 
-> **Status: early development (0.1.0-dev).** Phases 1 and 2 (users, roles,
-> the admin panel and content) are done. Media, themes, plugins and the API
+> **Status: early development (0.1.0-dev).** Phases 1 to 3 (users, roles,
+> the admin panel, content and media) are done. Themes, plugins and the API
 > come next.
 > See the [roadmap](docs/roadmap.md).
 
@@ -29,13 +29,19 @@ a JSON content API from the same content, managed in a fast Vue admin panel.
 - Slugs, excerpts and SEO fields: title, meta description, canonical URL and
   Open Graph tags. Drafts can be previewed before publishing.
 - A public site with a paginated blog, top-level pages and an RSS feed (`/feed.xml`).
+- A media library: drag-and-drop uploads with progress, image thumbnails and
+  medium-size copies, alt text, search, and a picker in the editor for content
+  and featured images. The library shows where each file is used.
+- Safe uploads: the file type is detected from the content, files get random
+  names, and SVG and scripts are refused.
 
-**Planned for 0.1.0:** a media library, themes, plugins with hooks, and a
-read-only content API.
+**Planned for 0.1.0:** themes, plugins with hooks, and a read-only content API.
 
 ## Requirements
 
-- PHP 8.2 or newer with `pdo_sqlite`, or another PDO driver (MySQL/MariaDB or PostgreSQL)
+- PHP 8.2 or newer with `pdo_sqlite`, or another PDO driver (MySQL/MariaDB or
+  PostgreSQL), plus `fileinfo` and `gd` (for image thumbnails; `exif` is used
+  to turn photos upright when available)
 - Composer 2
 - Node.js 20 or newer, to build the admin panel
 
@@ -57,6 +63,25 @@ the first administrator. Open <http://localhost:8080/admin> and sign in.
 
 SQLite is used by default (`var/zenith.sqlite`). For MySQL or PostgreSQL, set
 `DB_CONNECTION` and the `DB_*` values in `.env` before installing.
+
+### Uploads
+
+Uploads are stored in `public/uploads` and served by the web server. The web
+server must be able to write to that folder. Zenith accepts files up to 10 MB
+(`config/zenith.php`), but PHP's own limits apply too, and PHP's default is
+only 2 MB. Raise them in `php.ini` to match:
+
+```ini
+upload_max_filesize = 10M
+post_max_size = 12M
+```
+
+`public/uploads/.htaccess` stops Apache from running anything in that folder.
+On nginx, add the same rule yourself:
+
+```nginx
+location ^~ /uploads/ { location ~ \.php$ { return 403; } }
+```
 
 ## Command line
 

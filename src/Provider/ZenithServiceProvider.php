@@ -6,12 +6,16 @@ namespace Zenith\Provider;
 
 use Zenith\Console\CreateUserCommand;
 use Zenith\Console\InstallCommand;
+use Zenith\Domain\Media\ImageResizer;
+use Zenith\Domain\Media\MediaService;
+use Zenith\Domain\Media\MediaStorage;
 use Zenith\Domain\Users\LoginThrottle;
 use Zenith\Domain\Users\UserService;
 use Zenith\Http\Admin\Support\AdminMenu;
 use Zenith\Infrastructure\Session\ArraySession;
 use Zenith\Infrastructure\Session\NativeSession;
 use Zenith\Infrastructure\Session\SessionInterface;
+use Zenith\Infrastructure\Storage\LocalMediaStorage;
 use ZiraPHP\Console\CommandCollection;
 use ZiraPHP\Interfaces\ApplicationInterface;
 use ZiraPHP\Interfaces\Container\ContainerInterface;
@@ -67,6 +71,35 @@ final class ZenithServiceProvider extends ServiceProvider
         ));
 
         $container->singleton(AdminMenu::class);
+
+        $container->singleton(MediaStorage::class, static function (ContainerInterface $c): MediaStorage {
+            $config = self::config($c);
+            $directory = $config->string('zenith.media.directory', 'public/uploads');
+            $isAbsolute = str_starts_with($directory, '/') || preg_match('~^[A-Za-z]:[\\\\/]~', $directory) === 1;
+
+            return new LocalMediaStorage(
+                $isAbsolute ? $directory : dirname(__DIR__, 2) . '/' . $directory,
+                $config->string('zenith.media.url', '/uploads'),
+            );
+        });
+
+        $container->singleton(MediaService::class, static function (ContainerInterface $c): MediaService {
+            $config = self::config($c);
+            /** @var array<string, string> $types */
+            $types = $config->array('zenith.media.types', ['image/jpeg' => 'jpg', 'image/png' => 'png']);
+            /** @var array<string, array{int, int}> $sizes */
+            $sizes = $config->array('zenith.media.sizes', []);
+
+            return new MediaService(
+                self::typed($c, MediaStorage::class),
+                new ImageResizer(),
+                self::typed($c, Connection::class),
+                $config->int('zenith.media.max_size', 10 * 1024 * 1024),
+                $config->int('zenith.media.max_pixels', 40_000_000),
+                $types,
+                $sizes,
+            );
+        });
     }
 
     public function boot(ApplicationInterface $application): void
