@@ -1,0 +1,43 @@
+{% extends 'site/layout.html.twig' %}
+
+{% block content %}
+    {% if archive %}
+        <header class="archive-header">
+            <h1>{{ archive.title }}</h1>
+            {% if archive.description %}<p class="lead">{{ archive.description }}</p>{% endif %}
+        </header>
+    {% endif %}
+
+    {% for post in posts %}
+        <article class="post-card">
+            {% if post.featured_image %}
+                <a href="{{ post.url }}"><img class="post-card-image" src="{{ post.featured_image }}" alt="" loading="lazy"></a>
+            {% endif %}
+            <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
+            <p class="meta">
+                <time datetime="{{ post.published_at|date('c') }}">{{ post.published_at|date('F j, Y') }}</time>
+                {% if post.author %} · {{ post.author }}{% endif %}
+            </p>
+            {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+            <a class="read-more" href="{{ post.url }}">Read more<span class="visually-hidden">: {{ post.title }}</span></a>
+        </article>
+    {% else %}
+        <div class="empty">
+            <h1>{{ archive ? 'Nothing here yet' : 'Welcome to ' ~ seo.site_name }}</h1>
+            <p class="lead">{{ archive ? 'No posts have been published here yet.' : 'No posts have been published yet. Write the first one in the admin panel.' }}</p>
+            {% if not archive %}<p><a href="/admin">Go to the admin panel</a></p>{% endif %}
+        </div>
+    {% endfor %}
+
+    {% if pagination.last_page > 1 %}
+        <nav class="pagination" aria-label="Pages">
+            {% if pagination.page > 1 %}
+                <a href="{{ path }}{{ pagination.page > 2 ? '?page=' ~ (pagination.page - 1) : '' }}" rel="prev">Newer posts</a>
+            {% endif %}
+            <span>Page {{ pagination.page }} of {{ pagination.last_page }}</span>
+            {% if pagination.page < pagination.last_page %}
+                <a href="{{ path }}?page={{ pagination.page + 1 }}" rel="next">Older posts</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

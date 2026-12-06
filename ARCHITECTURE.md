@@ -7,13 +7,15 @@ depend only on the layers below it.
 src/
   Domain/            business rules; no HTTP code
     Users/           User, Role, Permission, UserService, AuthService, LoginThrottle
+    Content/         Post (posts and pages), Term, Revision, ContentService, TermService,
+                     ContentPolicy, ContentSanitizer, Slugger
     Exception/       ValidationException (field => message)
   Http/              everything that answers a request
     Admin/           admin panel controllers (Impulse pages, JSON form responses)
       Support/       AdminResponder, AdminProps (shared page props), AdminMenu, Flash
     Auth/            Guard: the signed-in user in the session
     Middleware/      Authenticate
-    Site/            the public website
+    Site/            the public website: SiteController, SiteRenderer
   Infrastructure/    adapters to the outside world
     Session/         SessionInterface, NativeSession, ArraySession (tests)
   Console/           zenith:install, zenith:user:create
@@ -24,7 +26,7 @@ database/migrations/ schema
 config/              configuration; config/testing/ overrides it for PHPUnit
 ```
 
-Planned layers: `Domain/Content`, `Domain/Media`, `Http/Api`,
+Planned layers: `Domain/Media`, `Http/Api`,
 `Extension/Themes`, `Extension/Plugins` and `Extension/Hooks`.
 
 ## Rules
@@ -57,6 +59,22 @@ with the CSRF token in a header. Controllers answer with `AdminResponder`:
 | Success | `200 {"redirect": "/admin/users"}` (+ flash message in the session) | visits the URL |
 | Invalid input | `422 {"message": "...", "errors": {"field": "..."}}` | shows errors by the fields |
 | Signed out | `409` with `X-Zira-Location: /admin/login` | full page load |
+
+## Content
+
+- Posts and pages share the `posts` table, told apart by `type`. A post is
+  visible when its status is `published` and `published_at` has passed; a
+  published post with a future date is *scheduled*.
+- All dates are stored in UTC (`bootstrap/app.php` sets the default time zone).
+  The admin panel converts to and from the browser's local time.
+- `ContentService` sanitizes the body with `ContentSanitizer` (an allow-list on
+  `symfony/html-sanitizer`) before saving, so templates can print it raw.
+- Each change to the title, excerpt or body stores the previous version in
+  `revisions`. Restoring a revision saves the current version first.
+- `ContentPolicy` decides who may create, edit, publish and delete. Authors
+  see and edit only their own posts, and cannot delete them once published.
+- Pages live at `/{slug}`, a catch-all route with low priority, so slugs such
+  as `admin` or `blog` are reserved.
 
 ## Authentication
 

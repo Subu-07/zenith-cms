@@ -46,9 +46,9 @@ jobs:
 
       - name: Serve pages
         run: |
-          php -S 127.0.0.1:8080 -t public > /dev/null 2>&1 &
+          php -S 127.0.0.1:8080 -t public bin/dev-router.php > /dev/null 2>&1 &
           sleep 1
-          curl --fail -sS http://127.0.0.1:8080/ | grep -q 'Zenith CMS site is running'
+          curl --fail -sS http://127.0.0.1:8080/ | grep -q 'Welcome to Zenith CMS'
           curl --fail -sS http://127.0.0.1:8080/api/health | grep -q '"ok"'
           curl --fail -sS http://127.0.0.1:8080/admin/login | grep -q 'zenith-admin'
 

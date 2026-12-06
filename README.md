@@ -4,8 +4,9 @@ An open-source content management system built on
 [ZiraPHP](https://github.com/Subu-07/ZiraPHP). Zenith runs a themed website and
 a JSON content API from the same content, managed in a fast Vue admin panel.
 
-> **Status: early development (0.1.0-dev).** Phase 1 (users, roles and the
-> admin panel) is done. Content, media, themes, plugins and the API come next.
+> **Status: early development (0.1.0-dev).** Phases 1 and 2 (users, roles,
+> the admin panel and content) are done. Media, themes, plugins and the API
+> come next.
 > See the [roadmap](docs/roadmap.md).
 
 ## Features
@@ -21,10 +22,16 @@ a JSON content API from the same content, managed in a fast Vue admin panel.
 - Guards against lock-out: you cannot disable, demote or delete yourself, and
   the last user who can manage users cannot be removed.
 - Install and user management from the command line.
+- Posts and pages with draft, scheduled and published states, written in a
+  rich-text editor (Tiptap). HTML is sanitized on save.
+- Revisions (the last 30 per post), with one-click restore.
+- Categories and tags, with archive pages.
+- Slugs, excerpts and SEO fields: title, meta description, canonical URL and
+  Open Graph tags. Drafts can be previewed before publishing.
+- A public site with a paginated blog, top-level pages and an RSS feed (`/feed.xml`).
 
-**Planned for 0.1.0:** posts and pages with drafts and revisions, categories
-and tags, a rich-text editor, SEO fields, a media library, themes, plugins
-with hooks, and a read-only content API.
+**Planned for 0.1.0:** a media library, themes, plugins with hooks, and a
+read-only content API.
 
 ## Requirements
 

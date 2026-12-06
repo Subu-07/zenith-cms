@@ -18,6 +18,9 @@ final class AdminMenu
     public function __construct()
     {
         $this->add('dashboard', 'Dashboard', '/admin', 'home', Permission::ADMIN_ACCESS, 0);
+        $this->add('posts', 'Posts', '/admin/posts', 'post', Permission::POSTS_CREATE, 10);
+        $this->add('pages', 'Pages', '/admin/pages', 'page', Permission::PAGES_MANAGE, 20);
+        $this->add('taxonomy', 'Categories & tags', '/admin/taxonomy', 'tag', Permission::TAXONOMY_MANAGE, 30);
         $this->add('users', 'Users', '/admin/users', 'users', Permission::USERS_MANAGE, 80);
     }
 

@@ -66,6 +66,12 @@ function toParams(data) {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(data)) {
         if (value === null || value === undefined) continue;
+        if (Array.isArray(value)) {
+            // PHP reads "key[]" as a list; an empty string stands for an empty list.
+            if (value.length === 0) params.append(key, '');
+            for (const item of value) params.append(`${key}[]`, String(item));
+            continue;
+        }
         params.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
     }
     return params;

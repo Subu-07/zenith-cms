@@ -25,10 +25,13 @@ use ZiraPHP\ServiceProvider\ServiceProvider;
 /** Wires Zenith's services, routes and console commands into the application. */
 final class ZenithServiceProvider extends ServiceProvider
 {
-    /** Controller directories (relative to src/) and their namespaces. */
+    /**
+     * Controller directories (relative to src/) and their namespaces. The
+     * site goes last: its page route (/{slug}) matches any top-level path.
+     */
     private const CONTROLLERS = [
-        'Http/Site' => 'Zenith\\Http\\Site',
         'Http/Admin' => 'Zenith\\Http\\Admin',
+        'Http/Site' => 'Zenith\\Http\\Site',
     ];
 
     public function register(ContainerInterface $container): void

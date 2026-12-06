@@ -7,7 +7,8 @@ import vue from '@vitejs/plugin-vue';
 // The page loads admin.js with a ?v= version query, while page chunks import
 // their dependencies by plain URL. Anything shared (Vue, the Impulse client)
 // therefore lives in a separate "vendor" chunk, so it is loaded exactly once.
-const isShared = (id) => id.includes('node_modules') || id.includes('/vendor/ziraphp/');
+// The editor (Tiptap, ProseMirror) stays out of it and loads only with the editor page.
+const isShared = (id) => /\/node_modules\/(vue|@vue)\//.test(id) || id.includes('/vendor/ziraphp/');
 
 export default defineConfig({
     plugins: [vue()],

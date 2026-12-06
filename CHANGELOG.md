@@ -17,3 +17,11 @@ All notable changes to Zenith CMS are documented here. The format follows
   profile, with a permission-filtered menu that plugins will be able to extend.
 - Safeguards that stop administrators from locking themselves or the site out.
 - `zenith:install` and `zenith:user:create` console commands.
+- Posts and pages with draft, scheduled and published states, a Tiptap
+  rich-text editor, HTML sanitizing on save, slugs, excerpts and SEO fields.
+- Revisions with restore, and draft previews.
+- Categories and tags, managed in the admin panel.
+- Public site: home and blog lists with pagination, post and page views,
+  category and tag archives, and an RSS feed.
+- A router script for PHP's built-in server, so `composer serve` passes paths
+  such as `/feed.xml` to Zenith.

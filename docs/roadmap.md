@@ -9,14 +9,14 @@
 - [x] `zenith:install` and `zenith:user:create` commands
 - [x] PHPUnit tests through the full HTTP stack; PHPStan level 8
 
-## Phase 2: Content
+## Phase 2: Content (done)
 
-- Posts and pages with draft, scheduled and published states
-- Revisions, with restore
-- Categories and tags
-- Rich-text editor (Tiptap)
-- Slugs, excerpts and SEO fields (title, description, Open Graph)
-- Public pages render published content with the active theme
+- [x] Posts and pages with draft, scheduled and published states
+- [x] Revisions, with restore
+- [x] Categories and tags
+- [x] Rich-text editor (Tiptap), with HTML sanitized on save
+- [x] Slugs, excerpts and SEO fields (title, description, Open Graph)
+- [x] Public site: blog, pages, archives and RSS feed (themes follow in Phase 4)
 
 ## Phase 3: Media
 

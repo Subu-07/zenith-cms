@@ -20,6 +20,9 @@ use ZiraPHP\ServiceProvider\Config\Env;
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 return (static function (): Application {
+    // Dates are stored and compared in UTC; the admin panel shows them in the browser's time zone.
+    date_default_timezone_set('UTC');
+
     $basePath = dirname(__DIR__);
 
     if (is_file($basePath . '/.env')) {

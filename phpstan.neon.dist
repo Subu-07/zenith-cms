@@ -6,6 +6,7 @@ parameters:
     paths:
         - bootstrap
         - config
+        - bin/dev-router.php
         - public/index.php
         - src
         - tests

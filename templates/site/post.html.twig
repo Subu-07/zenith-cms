@@ -1,0 +1,27 @@
+{% extends 'site/layout.html.twig' %}
+
+{% block content %}
+    <article class="entry">
+        <header>
+            <h1>{{ post.title }}</h1>
+            <p class="meta">
+                {% if post.published_at %}<time datetime="{{ post.published_at|date('c') }}">{{ post.published_at|date('F j, Y') }}</time>{% endif %}
+                {% if post.author %} · {{ post.author }}{% endif %}
+                {% for category in categories %}{{ loop.first ? ' · ' : ', ' }}<a href="{{ category.url }}">{{ category.name }}</a>{% endfor %}
+            </p>
+        </header>
+
+        {% if post.featured_image %}
+            <img class="featured-image" src="{{ post.featured_image }}" alt="">
+        {% endif %}
+
+        {# The body was cleaned by ContentSanitizer when it was saved. #}
+        <div class="entry-body">{{ post.body|raw }}</div>
+
+        {% if tags is not empty %}
+            <footer class="tags">
+                {% for tag in tags %}<a class="tag" href="{{ tag.url }}">#{{ tag.name }}</a>{% endfor %}
+            </footer>
+        {% endif %}
+    </article>
+{% endblock %}

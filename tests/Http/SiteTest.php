@@ -15,7 +15,7 @@ final class SiteTest extends TestCase
 
         self::assertSame(200, $response->getStatusCode());
         self::assertStringContainsString('text/html', $response->getHeaderLine('Content-Type'));
-        self::assertStringContainsString('Your Zenith CMS site is running', (string) $response->getBody());
+        self::assertStringContainsString('Welcome to Zenith CMS', (string) $response->getBody());
         self::assertStringContainsString('href="/admin"', (string) $response->getBody());
     }
 

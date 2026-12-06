@@ -1,0 +1,14 @@
+{% extends 'site/layout.html.twig' %}
+
+{% block content %}
+    <article class="entry">
+        <header><h1>{{ post.title }}</h1></header>
+
+        {% if post.featured_image %}
+            <img class="featured-image" src="{{ post.featured_image }}" alt="">
+        {% endif %}
+
+        {# The body was cleaned by ContentSanitizer when it was saved. #}
+        <div class="entry-body">{{ post.body|raw }}</div>
+    </article>
+{% endblock %}

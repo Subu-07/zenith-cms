@@ -14,6 +14,7 @@ return [
         'algorithm' => 'default',
     ],
     'headers' => [
-        'Content-Security-Policy' => "default-src 'self'; style-src 'self' 'unsafe-inline'",
+        // Images in posts may come from other sites (https) until the media library arrives.
+        'Content-Security-Policy' => "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
     ],
 ];

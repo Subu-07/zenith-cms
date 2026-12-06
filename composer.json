@@ -20,6 +20,7 @@
         "php": ">=8.2",
         "ext-pdo": "*",
         "symfony/dotenv": "^7.4",
+        "symfony/html-sanitizer": "^7.4.24",
         "ziraphp/console": "^0.1",
         "ziraphp/error-handler": "^0.1",
         "ziraphp/framework": "^0.1",
@@ -53,7 +54,7 @@
         ],
         "serve": [
             "Composer\\Config::disableProcessTimeout",
-            "@php -S localhost:8080 -t public"
+            "@php -S localhost:8080 -t public bin/dev-router.php"
         ],
         "test": "phpunit",
         "stan": "phpstan analyse --memory-limit=1G --no-progress",
