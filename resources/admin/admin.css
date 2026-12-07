@@ -360,3 +360,24 @@ input[type="datetime-local"] { width: 100%; padding: 8px 10px; border: 1px solid
 .new-token-row { display: flex; gap: 8px; }
 .new-token-row input { flex: 1; font-family: ui-monospace, monospace; }
 .input-narrow { max-width: 120px; }
+
+/* Marketplace */
+.marketplace-filters .tabs { flex-wrap: wrap; }
+.marketplace-search { min-width: 240px; }
+.marketplace-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.marketplace-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.marketplace-shot { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--border); }
+.marketplace-body { flex: 1; padding: 16px 20px 0; }
+.marketplace-body h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 2px; }
+.marketplace-body p { margin: 6px 0; }
+.marketplace-type { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.marketplace-type .icon { width: 14px; height: 14px; }
+.marketplace-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.marketplace-tags .tag { padding: 1px 8px; border-radius: 999px; background: #eef0f3; color: var(--muted); font-size: 12px; }
+.marketplace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px 18px; }
+.button-link { display: inline-flex; align-items: center; gap: 4px; color: var(--primary); text-decoration: none; }
+.button-link:hover { text-decoration: underline; }
+.button-link .icon { width: 14px; height: 14px; }
+.marketplace-grid + .empty { padding: 24px; text-align: center; }
+.marketplace-filters .tab { border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; cursor: pointer; }
+.marketplace-filters .tab.active { border-bottom-color: var(--primary); }

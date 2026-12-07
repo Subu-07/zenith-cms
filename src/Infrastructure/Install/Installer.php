@@ -76,6 +76,7 @@ final class Installer
             $this->check('mbstring extension', extension_loaded('mbstring'), true, 'Install the mbstring PHP extension.'),
             $this->check('fileinfo extension', extension_loaded('fileinfo'), true, 'Install the fileinfo PHP extension. It checks the type of uploaded files.'),
             $this->check('GD extension', extension_loaded('gd'), false, 'Without GD, uploaded images are not resized: thumbnails use the full image.'),
+            $this->check('zip and openssl extensions', extension_loaded('zip') && extension_loaded('openssl'), false, 'Without them, themes and plugins cannot be installed from the marketplace; copy them into themes/ and plugins/ instead.'),
         ];
         foreach (['var', 'var/cache', $this->config->string('zenith.media.directory', 'public/uploads')] as $directory) {
             $path = $this->basePath . '/' . trim($directory, '/');

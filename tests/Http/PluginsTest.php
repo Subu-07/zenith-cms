@@ -8,7 +8,6 @@ use HelloPlugin\HelloPlugin;
 use Zenith\Domain\Content\Post;
 use Zenith\Domain\Settings\Settings;
 use Zenith\Extension\Plugins\PluginManager;
-use Zenith\Plugins\ReadingTime\ReadingTimePlugin;
 use Zenith\Tests\TestCase;
 
 /**
@@ -107,14 +106,5 @@ final class PluginsTest extends TestCase
 
         self::assertSame(403, $this->visit('/admin/plugins')->getStatusCode());
         self::assertSame(403, $this->post('/admin/plugins/greeter/enable')->getStatusCode());
-    }
-
-    public function testTheReadingTimeExampleCountsWords(): void
-    {
-        require_once dirname(__DIR__, 2) . '/plugins/reading-time/src/ReadingTimePlugin.php';
-
-        self::assertSame(1, ReadingTimePlugin::minutes('<p>Short.</p>'));
-        self::assertSame(2, ReadingTimePlugin::minutes('<p>' . str_repeat('word ', 221) . '</p>'));
-        self::assertSame(1, ReadingTimePlugin::minutes('<p>Don’t count <strong>tags</strong> &amp; entities</p>'));
     }
 }

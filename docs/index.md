@@ -25,9 +25,13 @@ features:
   - title: A media library that stays safe
     details: Drag-and-drop uploads, thumbnails, alt text and a picker in the editor. File types are detected from the content, and scripts are refused.
   - title: Themes with Twig
-    details: A theme is a folder of Twig templates and CSS. Child themes change only what they need. Two themes ship with Zenith.
+    details: A theme is a folder of Twig templates and CSS. Child themes change only what they need. Find more in the marketplace.
   - title: Plugins with events and filters
     details: Add navigation links, change content, add routes, templates and admin pages. A broken plugin is skipped, not fatal.
+  - title: A marketplace in the admin panel
+    details: Install, update and remove themes and plugins in one click. Every download is checked against its checksum before it is unpacked.
+    link: /marketplace
+    linkText: Browse the marketplace
   - title: A content API for everything else
     details: Read posts, pages, terms and media as JSON at /api/v1, with pagination, filters, CORS and per-user tokens for drafts.
   - title: Easy to host

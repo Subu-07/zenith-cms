@@ -24,6 +24,7 @@ final class AdminMenu
         $this->add('media', 'Media', '/admin/media', 'media', Permission::MEDIA_UPLOAD, 40);
         $this->add('themes', 'Themes', '/admin/themes', 'theme', Permission::THEMES_MANAGE, 60);
         $this->add('plugins', 'Plugins', '/admin/plugins', 'plugin', Permission::PLUGINS_MANAGE, 70);
+        $this->add('marketplace', 'Marketplace', '/admin/marketplace', 'store', Permission::PLUGINS_MANAGE, 75);
         $this->add('users', 'Users', '/admin/users', 'users', Permission::USERS_MANAGE, 80);
         $this->add('settings', 'Settings', '/admin/settings', 'settings', Permission::SETTINGS_MANAGE, 90);
     }

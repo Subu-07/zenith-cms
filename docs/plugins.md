@@ -1,7 +1,8 @@
 # Writing a plugin
 
 A plugin adds to Zenith without changing its code. It is a folder in
-`plugins/`, enabled in the admin panel under **Plugins**:
+`plugins/`, enabled in the admin panel under **Plugins**. Install plugins from
+the [marketplace](marketplace.md), or copy their folder into `plugins/`:
 
 ```
 plugins/reading-time/
@@ -10,12 +11,14 @@ plugins/reading-time/
 ```
 
 The folder name is the plugin's name: lowercase letters, digits and hyphens
-(not `theme` or `theme-...`). `plugins/reading-time` ships with Zenith as a
-small, complete example.
+(not `theme` or `theme-...`). The Reading time plugin is a small, complete
+example: install it from the marketplace, or read its
+[source](https://github.com/Subu-07/zenith-marketplace/tree/main/packages/plugins/reading-time).
 
 > Plugins run code on your server with the same rights as Zenith itself. Only
-> install plugins you trust. Zenith never installs plugins through the admin
-> panel; you copy them into `plugins/`.
+> install plugins you trust. The marketplace installs plugins switched off;
+> sites that deploy plugins with their code can turn installing off with
+> `zenith.marketplace.install`.
 
 ## plugin.json
 

@@ -50,6 +50,22 @@ final class PluginManager
     ) {
     }
 
+    /** The folder plugins are installed in. */
+    public function directory(): string
+    {
+        return $this->directory;
+    }
+
+    /**
+     * Forget the plugin list after plugin folders changed (the marketplace
+     * installed, updated or removed one), and drop cached routes.
+     */
+    public function refresh(): void
+    {
+        $this->plugins = null;
+        $this->clearRouteCache();
+    }
+
     /** @return array<string, PluginManifest> Every plugin folder, by name, valid or not. */
     public function all(): array
     {
@@ -216,8 +232,12 @@ final class PluginManager
         $names = array_values([...$names]);
         sort($names);
         $this->settings->set(self::SETTING, $names);
+        $this->clearRouteCache();
+    }
 
-        // Cached routes would keep a disabled plugin's routes, or miss an enabled one's.
+    /** Cached routes would keep a removed or disabled plugin's routes, or miss a new one's. */
+    private function clearRouteCache(): void
+    {
         if ($this->routeCache !== null && is_file($this->routeCache)) {
             @unlink($this->routeCache);
         }

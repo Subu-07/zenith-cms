@@ -1,7 +1,0 @@
-{
-    "title": "Midnight",
-    "description": "A dark version of the default theme. Shows how a child theme changes only what it needs: one stylesheet and the footer.",
-    "version": "1.0.0",
-    "author": "Zenith CMS",
-    "parent": "default"
-}

@@ -40,6 +40,13 @@
 - [x] Release archives with the built admin panel and `vendor/`, so installs need no Node.js or Composer
 - [x] Documentation in `docs/`, `v0.1.0` release
 
+## Marketplace (done)
+
+- [x] A registry of themes and plugins in the [zenith-marketplace](https://github.com/Subu-07/zenith-marketplace) repository, published to GitHub Pages; authors submit by pull request, checked by CI
+- [x] Browse, install, update and remove themes and plugins in the admin panel, with checksum and package checks
+- [x] `zenith:package` to build marketplace zips
+- [x] Midnight and Reading time moved to the marketplace
+
 ## Ideas after 0.1.0
 
 Not promised; open an issue to discuss or help.

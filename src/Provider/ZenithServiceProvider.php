@@ -17,6 +17,11 @@ use Zenith\Domain\Settings\Settings;
 use Zenith\Domain\Users\LoginThrottle;
 use Zenith\Domain\Users\UserService;
 use Zenith\Extension\Hooks\Hooks;
+use Zenith\Console\PackageCommand;
+use Zenith\Extension\Marketplace\HttpClient;
+use Zenith\Extension\Marketplace\PackageInstaller;
+use Zenith\Extension\Marketplace\Registry;
+use Zenith\Extension\Marketplace\StreamHttpClient;
 use Zenith\Extension\Plugins\PluginManager;
 use Zenith\Extension\Themes\ThemeManager;
 use Zenith\Http\Admin\Support\AdminMenu;
@@ -135,7 +140,24 @@ final class ZenithServiceProvider extends ServiceProvider
             );
         });
 
-        $container->singleton(Installer::class, static fn (ContainerInterface $c): Installer => new Installer(
+        $container->singleton(HttpClient::class, static fn (): HttpClient => new StreamHttpClient());
+
+        $container->singleton(Registry::class, static fn (ContainerInterface $c): Registry => new Registry(
+            self::typed($c, HttpClient::class),
+            self::config($c)->string('zenith.marketplace.registry', 'https://subu-07.github.io/zenith-marketplace/registry.json'),
+            self::path(self::config($c)->string('zenith.marketplace.cache_file', 'var/cache/marketplace.json')),
+            self::config($c)->int('zenith.marketplace.cache_seconds', 3600),
+        ));
+
+        $container->singleton(PackageInstaller::class, static fn (ContainerInterface $c): PackageInstaller => new PackageInstaller(
+            self::typed($c, HttpClient::class),
+            self::typed($c, ThemeManager::class),
+            self::typed($c, PluginManager::class),
+            self::typed($c, Settings::class),
+            dirname(__DIR__, 2) . '/var/marketplace',
+        ));
+
+        $container->singleton(Installer::class,static fn (ContainerInterface $c): Installer => new Installer(
             self::typed($c, Migrator::class),
             self::typed($c, Connection::class),
             self::typed($c, UserService::class),
@@ -161,6 +183,10 @@ final class ZenithServiceProvider extends ServiceProvider
             }
         }
 
+        if (self::config($container)->get('zenith.marketplace.enabled', true) !== true) {
+            self::typed($container, AdminMenu::class)->remove('marketplace');
+        }
+
         $plugins = self::typed($container, PluginManager::class);
         $plugins->boot($container, self::typed($container, Hooks::class));
 
@@ -170,7 +196,7 @@ final class ZenithServiceProvider extends ServiceProvider
         $application->pipe(RedirectToInstaller::class);
 
         if ($container->bound(CommandCollection::class)) {
-            self::typed($container, CommandCollection::class)->add(InstallCommand::class, CreateUserCommand::class);
+            self::typed($container, CommandCollection::class)->add(InstallCommand::class, CreateUserCommand::class, PackageCommand::class);
         }
     }
 

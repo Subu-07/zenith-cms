@@ -71,4 +71,16 @@ return [
         // that manage plugins in code: they cannot be disabled in the admin panel.
         'always_enabled' => [],
     ],
+
+    'marketplace' => [
+        // The Marketplace page in the admin panel, listing themes and plugins from the registry.
+        'enabled' => true,
+        // The registry: a JSON list of themes and plugins (https only).
+        'registry' => Env::get('MARKETPLACE_REGISTRY', 'https://subu-07.github.io/zenith-marketplace/registry.json'),
+        // One-click installs. Set to false on sites where themes and plugins are
+        // deployed with the code; the page then only lists what is available.
+        'install' => true,
+        // How long the registry list is kept before it is downloaded again.
+        'cache_seconds' => 3600,
+    ],
 ];

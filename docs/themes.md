@@ -56,7 +56,8 @@ layout and change one block:
 ```
 
 The `default` layout has the blocks `styles`, `content` and `footer`. The
-`midnight` theme that ships with Zenith is a complete example of a child theme.
+Midnight theme in the [marketplace](marketplace.md) is a complete example of a
+child theme ([source](https://github.com/Subu-07/zenith-marketplace/tree/main/packages/themes/midnight)).
 
 `post.body` is HTML that was cleaned when it was saved, so print it with
 `{{ post.body|raw }}`. Everything else is escaped by Twig as usual.

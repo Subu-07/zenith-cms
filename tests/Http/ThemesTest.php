@@ -19,7 +19,7 @@ final class ThemesTest extends TestCase
         $html = (string) $this->request('GET', '/')->getBody();
 
         self::assertMatchesRegularExpression('~<link rel="stylesheet" href="/themes/default/site\.css\?v=\d+">~', $html);
-        self::assertStringNotContainsString('midnight.css', $html);
+        self::assertStringNotContainsString('night.css', $html);
     }
 
     public function testThemeAssetsAreServedWithCacheHeaders(): void
@@ -62,18 +62,18 @@ final class ThemesTest extends TestCase
         self::assertIsArray($page);
         $themes = array_column($page['themes'], null, 'name');
         self::assertTrue($themes['default']['active']);
-        self::assertFalse($themes['midnight']['active']);
-        self::assertSame('Zenith Default', $themes['midnight']['parent']);
+        self::assertFalse($themes['night']['active']);
+        self::assertSame('Zenith Default', $themes['night']['parent']);
 
-        $response = $this->post('/admin/themes/midnight/activate');
+        $response = $this->post('/admin/themes/night/activate');
         self::assertSame(['redirect' => '/admin/themes'], self::json($response));
 
         $html = (string) $this->request('GET', '/')->getBody();
         // The child keeps the parent's stylesheet and template, and adds its own.
         self::assertMatchesRegularExpression('~href="/themes/default/site\.css\?v=\d+"~', $html);
-        self::assertMatchesRegularExpression('~href="/themes/midnight/midnight\.css\?v=\d+"~', $html);
-        self::assertStringContainsString('Midnight theme', $html);
-        self::assertSame('midnight', $this->service(Settings::class)->get('theme'));
+        self::assertMatchesRegularExpression('~href="/themes/night/night\.css\?v=\d+"~', $html);
+        self::assertStringContainsString('Night theme', $html);
+        self::assertSame('night', $this->service(Settings::class)->get('theme'));
     }
 
     public function testUnknownThemesCannotBeActivated(): void
@@ -92,7 +92,7 @@ final class ThemesTest extends TestCase
         $this->signIn($this->createUser('editor', 'editor@example.test'));
 
         self::assertSame(403, $this->visit('/admin/themes')->getStatusCode());
-        self::assertSame(403, $this->post('/admin/themes/midnight/activate')->getStatusCode());
+        self::assertSame(403, $this->post('/admin/themes/night/activate')->getStatusCode());
     }
 
     public function testBrokenThemesAreReportedAndNeverUsed(): void

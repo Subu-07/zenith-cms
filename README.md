@@ -35,11 +35,14 @@ a JSON content API from the same content, managed in a fast Vue admin panel.
 - Safe uploads: the file type is detected from the content, files get random
   names, and SVG and scripts are refused.
 - Themes with Twig templates, switchable in the admin panel. Child themes
-  change only what they need; two themes ship with Zenith (Default and Midnight).
-  See [writing a theme](docs/themes.md).
+  change only what they need. See [writing a theme](docs/themes.md).
 - Plugins with events and filters, their own routes, templates and admin menu
   entries. A failing plugin is skipped and reported, not fatal. See
-  [writing a plugin](docs/plugins.md); a Reading time plugin ships as an example.
+  [writing a plugin](docs/plugins.md).
+- A [marketplace](https://subu-07.github.io/zenith-cms/marketplace) of themes and
+  plugins: browse, install, update and remove them in the admin panel. Every
+  download is checked against its SHA-256 checksum and inspected before it is
+  unpacked; plugins are installed switched off.
 
 - A read-only JSON content API at `/api/v1` for posts, pages, categories, tags
   and media, with pagination, filters, CORS and per-user API tokens. See the

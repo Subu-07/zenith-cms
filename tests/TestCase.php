@@ -12,6 +12,7 @@ use Psr\Http\Message\ResponseInterface;
 use Zenith\Domain\Users\Role;
 use Zenith\Domain\Users\User;
 use Zenith\Domain\Users\UserService;
+use Zenith\Extension\Marketplace\Package;
 use Zenith\Infrastructure\Install\Installer;
 use ZiraPHP\Core\Application;
 use ZiraPHP\Orm\Migration\Migrator;
@@ -34,12 +35,49 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::resetExtensions();
         $this->app = null;
         $this->app()->boot();
         $this->service(Migrator::class)->run();
         Role::ensureDefaults();
         // Tests run against an installed site, unless they forget this setting.
         $this->service(Installer::class)->markInstalled();
+    }
+
+    /**
+     * Fresh copies of the themes and plugins tests use (config/testing/zenith.php
+     * points at var/testing), so tests that install or remove them change
+     * nothing else. Also forgets the cached marketplace registry.
+     */
+    private static function resetExtensions(): void
+    {
+        $root = dirname(__DIR__);
+        $testing = $root . '/var/testing';
+        Package::deleteDirectory($testing . '/themes');
+        Package::deleteDirectory($testing . '/plugins');
+        @unlink($testing . '/marketplace.json');
+
+        self::copyDirectory($root . '/themes/default', $testing . '/themes/default');
+        foreach (['themes', 'plugins'] as $type) {
+            foreach (glob($root . '/tests/Fixtures/' . $type . '/*', GLOB_ONLYDIR) ?: [] as $fixture) {
+                self::copyDirectory($fixture, $testing . '/' . $type . '/' . basename($fixture));
+            }
+        }
+    }
+
+    private static function copyDirectory(string $from, string $to): void
+    {
+        if (!is_dir($to)) {
+            mkdir($to, 0775, true);
+        }
+        foreach (scandir($from) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            is_dir($from . '/' . $entry)
+                ? self::copyDirectory($from . '/' . $entry, $to . '/' . $entry)
+                : copy($from . '/' . $entry, $to . '/' . $entry);
+        }
     }
 
     protected function app(): Application

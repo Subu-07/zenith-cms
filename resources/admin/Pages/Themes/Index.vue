@@ -37,7 +37,7 @@
     </div>
 
     <p class="hint install-hint">
-      To install a theme, copy its folder into <code>themes/</code>. A theme has a <code>theme.json</code>,
+      Find themes in the <a href="/admin/marketplace">Marketplace</a>, or copy a theme's folder into <code>themes/</code>. A theme has a <code>theme.json</code>,
       Twig templates in <code>templates/</code> and files such as CSS in <code>assets/</code>.
     </p>
   </AdminLayout>

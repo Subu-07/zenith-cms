@@ -43,6 +43,7 @@ export default defineConfig({
         nav: [
             { text: 'Guide', link: '/getting-started', activeMatch: '^/(getting-started|installation)' },
             { text: 'Extend', link: '/themes', activeMatch: '^/(themes|plugins)' },
+            { text: 'Marketplace', link: '/marketplace' },
             { text: 'API', link: '/api' },
             {
                 text: 'v0.1.0',
@@ -67,6 +68,7 @@ export default defineConfig({
                 items: [
                     { text: 'Writing a theme', link: '/themes' },
                     { text: 'Writing a plugin', link: '/plugins' },
+                    { text: 'Marketplace', link: '/marketplace' },
                 ],
             },
             {

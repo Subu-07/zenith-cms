@@ -42,7 +42,9 @@
     },
     "suggest": {
         "ext-gd": "Makes thumbnail and medium-size copies of uploaded images",
-        "ext-exif": "Turns uploaded photos upright"
+        "ext-exif": "Turns uploaded photos upright",
+        "ext-zip": "Installs themes and plugins from the marketplace",
+        "ext-openssl": "Downloads the marketplace list and packages over https"
     },
     "autoload": {
         "psr-4": {

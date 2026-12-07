@@ -35,8 +35,8 @@ src/
     Install/         Installer: server checks, migrations, first administrator
   Console/           zenith:install, zenith:user:create
   Provider/          ZenithServiceProvider wires it all together
-themes/              site themes (default, midnight); see docs/themes.md
-plugins/             plugins (reading-time); see docs/plugins.md
+themes/              site themes (default); see docs/themes.md
+plugins/             installed plugins; see docs/plugins.md
 resources/admin/     Vue 3 admin panel (built with Vite into public/build)
 templates/           Twig: admin/app.html.twig (admin shell), install/ and error pages
 bin/                 dev-router.php (for "composer serve"), build-release (release archives)

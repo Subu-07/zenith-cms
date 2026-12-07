@@ -9,6 +9,7 @@ These pages are also published as a website: <https://subu-07.github.io/zenith-c
 - [Content API](api.md): reading posts, pages, terms and media as JSON, with API tokens
 - [Writing a theme](themes.md): templates, child themes and assets
 - [Writing a plugin](plugins.md): events, filters, routes, templates and admin menu entries
+- [Marketplace](marketplace.md): installing themes and plugins from the admin panel, and listing your own
 - [Roadmap](roadmap.md)
 
 For how the code is organized, read [ARCHITECTURE.md](../ARCHITECTURE.md).

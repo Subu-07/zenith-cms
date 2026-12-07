@@ -11,6 +11,22 @@ All notable changes to Zenith CMS are documented here. The format follows
 - Documentation website (VitePress, published to GitHub Pages) with search.
 - "Build your first site" guide: install, content, a child theme, a plugin and
   reading posts through the API.
+- Marketplace: the admin panel lists themes and plugins from the registry at
+  <https://subu-07.github.io/zenith-marketplace/registry.json> (the
+  [zenith-marketplace](https://github.com/Subu-07/zenith-marketplace)
+  repository) and installs, updates and removes them in one click. Downloads
+  must match the registry's SHA-256 checksum; packages with paths outside their
+  folder, symbolic links, or PHP files in themes are refused. Plugins are
+  installed switched off. Settings in `config/zenith.php` (`marketplace`):
+  switch installing off, or point at another registry (`MARKETPLACE_REGISTRY`).
+- `zira zenith:package <folder>`: zips a theme or plugin for the marketplace and
+  prints its checksum and registry entry.
+- Marketplace page on the documentation site, with a guide to listing your own.
+
+### Changed
+
+- The Midnight theme and the Reading time plugin moved to the marketplace; a
+  new install ships with the default theme only.
 
 ## [0.1.0] - 2026-12-07
 

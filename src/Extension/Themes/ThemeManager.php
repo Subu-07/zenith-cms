@@ -38,6 +38,24 @@ final class ThemeManager
     ) {
     }
 
+    /** The folder themes are installed in. */
+    public function directory(): string
+    {
+        return $this->directory;
+    }
+
+    /** The theme that is used when none is chosen, and that every theme falls back to. */
+    public function defaultName(): string
+    {
+        return $this->default;
+    }
+
+    /** Forget the theme list after theme folders changed (the marketplace installed, updated or removed one). */
+    public function refresh(): void
+    {
+        $this->themes = null;
+    }
+
     /** @return array<string, Theme> Every theme folder, by name, valid or not. */
     public function all(): array
     {
@@ -184,7 +202,8 @@ final class ThemeManager
         return str_starts_with($file, $root . DIRECTORY_SEPARATOR) ? $file : null;
     }
 
-    private static function read(string $path): ?Theme
+    /** Read <path>/theme.json; null when the folder name is not a valid theme name. */
+    public static function read(string $path): ?Theme
     {
         $name = basename($path);
         if (preg_match('/^' . self::NAME_PATTERN . '$/', $name) !== 1) {

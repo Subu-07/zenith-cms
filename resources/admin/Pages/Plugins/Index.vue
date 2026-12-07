@@ -41,7 +41,7 @@
     </div>
 
     <p class="hint install-hint">
-      To install a plugin, copy its folder into <code>plugins/</code>, then enable it here.
+      Find plugins in the <a href="/admin/marketplace">Marketplace</a>, or copy a plugin's folder into <code>plugins/</code>; then enable it here.
       Plugins run code on your server: install only plugins you trust.
     </p>
   </AdminLayout>
