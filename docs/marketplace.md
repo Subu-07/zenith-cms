@@ -74,7 +74,7 @@ In `config/zenith.php`:
 ```
 
 Sites that deploy themes and plugins with their code should set `install` to
-`false`. Installing needs PHP's `zip` and `openssl` extensions, and the web
+`false`. Installing needs PHP's `zip` extension and `curl` (or `openssl`), and the web
 server must be able to write to `themes/`, `plugins/` and `var/`.
 
 An agency can run its own registry, for example for its clients' themes, and

@@ -18,6 +18,7 @@ use Zenith\Domain\Users\LoginThrottle;
 use Zenith\Domain\Users\UserService;
 use Zenith\Extension\Hooks\Hooks;
 use Zenith\Console\PackageCommand;
+use Zenith\Extension\Marketplace\CurlHttpClient;
 use Zenith\Extension\Marketplace\HttpClient;
 use Zenith\Extension\Marketplace\PackageInstaller;
 use Zenith\Extension\Marketplace\Registry;
@@ -140,7 +141,7 @@ final class ZenithServiceProvider extends ServiceProvider
             );
         });
 
-        $container->singleton(HttpClient::class, static fn (): HttpClient => new StreamHttpClient());
+        $container->singleton(HttpClient::class, static fn (): HttpClient => CurlHttpClient::isAvailable() ? new CurlHttpClient() : new StreamHttpClient());
 
         $container->singleton(Registry::class, static fn (ContainerInterface $c): Registry => new Registry(
             self::typed($c, HttpClient::class),

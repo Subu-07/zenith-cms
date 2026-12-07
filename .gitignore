@@ -16,3 +16,10 @@
 /docs/node_modules/
 /docs/.vitepress/dist/
 /docs/.vitepress/cache/
+
+# Themes and plugins installed on a development site (from the marketplace or by hand).
+# Only the default theme ships with Zenith.
+/themes/*
+!/themes/default/
+/plugins/*
+!/plugins/.gitkeep
