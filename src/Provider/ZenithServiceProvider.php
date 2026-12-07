@@ -20,6 +20,8 @@ use Zenith\Extension\Hooks\Hooks;
 use Zenith\Extension\Plugins\PluginManager;
 use Zenith\Extension\Themes\ThemeManager;
 use Zenith\Http\Admin\Support\AdminMenu;
+use Zenith\Http\Install\RedirectToInstaller;
+use Zenith\Infrastructure\Install\Installer;
 use Zenith\Infrastructure\Session\ArraySession;
 use Zenith\Infrastructure\Session\NativeSession;
 use Zenith\Infrastructure\Session\SessionInterface;
@@ -28,6 +30,7 @@ use ZiraPHP\Console\CommandCollection;
 use ZiraPHP\Interfaces\ApplicationInterface;
 use ZiraPHP\Interfaces\Container\ContainerInterface;
 use ZiraPHP\Orm\Connection;
+use ZiraPHP\Orm\Migration\Migrator;
 use ZiraPHP\Router\AttributeLoader;
 use ZiraPHP\Router\RouteCache;
 use ZiraPHP\Security\Hashing\PasswordHasherInterface;
@@ -43,6 +46,8 @@ final class ZenithServiceProvider extends ServiceProvider
      * page route (/{slug}) matches any top-level path.
      */
     private const ADMIN_CONTROLLERS = ['Http/Admin', 'Zenith\\Http\\Admin'];
+    private const API_CONTROLLERS = ['Http/Api', 'Zenith\\Http\\Api'];
+    private const INSTALL_CONTROLLERS = ['Http/Install', 'Zenith\\Http\\Install'];
     private const SITE_CONTROLLERS = ['Http/Site', 'Zenith\\Http\\Site'];
 
     public function register(ContainerInterface $container): void
@@ -129,6 +134,15 @@ final class ZenithServiceProvider extends ServiceProvider
                 dirname(__DIR__, 2) . '/var/cache/routes.php',
             );
         });
+
+        $container->singleton(Installer::class, static fn (ContainerInterface $c): Installer => new Installer(
+            self::typed($c, Migrator::class),
+            self::typed($c, Connection::class),
+            self::typed($c, UserService::class),
+            self::typed($c, Settings::class),
+            self::config($c),
+            dirname(__DIR__, 2),
+        ));
     }
 
     public function boot(ApplicationInterface $application): void
@@ -152,6 +166,9 @@ final class ZenithServiceProvider extends ServiceProvider
 
         $this->routes($application, $plugins->routeDirectories());
 
+        // Until Zenith is installed, pages lead to the web installer.
+        $application->pipe(RedirectToInstaller::class);
+
         if ($container->bound(CommandCollection::class)) {
             self::typed($container, CommandCollection::class)->add(InstallCommand::class, CreateUserCommand::class);
         }
@@ -174,9 +191,13 @@ final class ZenithServiceProvider extends ServiceProvider
 
         $loader = new AttributeLoader();
         $loader->loadDirectory($router, dirname(__DIR__) . '/' . self::ADMIN_CONTROLLERS[0], self::ADMIN_CONTROLLERS[1]);
+        $loader->loadDirectory($router, dirname(__DIR__) . '/' . self::INSTALL_CONTROLLERS[0], self::INSTALL_CONTROLLERS[1]);
         foreach ($pluginRoutes as $routes) {
             $loader->loadDirectory($router, $routes['directory'], $routes['namespace']);
         }
+        // After plugins, so a plugin can add API endpoints before the API's catch-all 404,
+        // and before the site, whose /{slug} route would otherwise see API paths first.
+        $loader->loadDirectory($router, dirname(__DIR__) . '/' . self::API_CONTROLLERS[0], self::API_CONTROLLERS[1]);
         $loader->loadDirectory($router, dirname(__DIR__) . '/' . self::SITE_CONTROLLERS[0], self::SITE_CONTROLLERS[1]);
     }
 

@@ -1,6 +1,16 @@
 # Apache: send every request that is not a real file to index.php.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Pass the Authorization header to PHP, for API tokens (Apache drops it with CGI/FastCGI).
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Never serve hidden files such as .htaccess.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

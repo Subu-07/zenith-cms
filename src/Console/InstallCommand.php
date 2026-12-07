@@ -10,10 +10,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Zenith\Domain\Users\Role;
 use Zenith\Domain\Users\User;
 use Zenith\Domain\Users\UserService;
-use ZiraPHP\Orm\Migration\Migrator;
+use Zenith\Infrastructure\Install\Installer;
 
 /**
  * Sets up the database and the first administrator. Safe to run again: it
@@ -23,7 +22,7 @@ use ZiraPHP\Orm\Migration\Migrator;
 final class InstallCommand extends Command
 {
     public function __construct(
-        private readonly Migrator $migrator,
+        private readonly Installer $installer,
         private readonly UserService $users,
     ) {
         parent::__construct();
@@ -43,15 +42,14 @@ final class InstallCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $io->title('Installing Zenith CMS');
 
-        $ran = $this->migrator->run();
+        ['migrations' => $ran, 'roles' => $created] = $this->installer->migrate();
         $io->writeln($ran === []
             ? 'Database: already up to date.'
             : sprintf('Database: applied %d migration%s.', count($ran), count($ran) === 1 ? '' : 's'));
-
-        $created = Role::ensureDefaults();
         $io->writeln($created === [] ? 'Roles: already present.' : 'Roles: created ' . implode(', ', $created) . '.');
 
         if (User::query()->count() > 0) {
+            $this->installer->markInstalled();
             $io->success('Zenith CMS is installed. Sign in at /admin.');
 
             return Command::SUCCESS;
@@ -64,6 +62,7 @@ final class InstallCommand extends Command
             return Command::FAILURE;
         }
 
+        $this->installer->markInstalled();
         $io->success('Zenith CMS is installed. Run "composer serve" and sign in at http://localhost:8080/admin.');
 
         return Command::SUCCESS;

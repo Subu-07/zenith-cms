@@ -137,6 +137,24 @@ final class TermService
         );
     }
 
+    /** @return array<int, int> term id => number of posts visible on the site */
+    public function publishedCounts(): array
+    {
+        $counts = [];
+        $rows = $this->connection->table(self::PIVOT)
+            ->join('posts', 'posts.id', '=', self::PIVOT . '.post_id')
+            ->where('posts.status', Post::STATUS_PUBLISHED)
+            ->where('posts.published_at', '<=', Post::now()->format('Y-m-d H:i:s'))
+            ->select(self::PIVOT . '.term_id')->selectRaw('count(*) as total')
+            ->groupBy(self::PIVOT . '.term_id')
+            ->get();
+        foreach ($rows as $row) {
+            $counts[(int) $row['term_id']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
     /** @return array<int, int> term id => number of posts */
     public function counts(): array
     {

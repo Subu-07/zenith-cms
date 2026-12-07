@@ -9,6 +9,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Zenith\Domain\Content\Post;
 use Zenith\Domain\Content\Term;
 use Zenith\Domain\Content\TermService;
+use Zenith\Domain\Settings\SiteSettings;
 use Zenith\Zenith;
 use ZiraPHP\Core\Http\Exception\HttpException;
 use ZiraPHP\Core\Http\Responder;
@@ -19,13 +20,13 @@ use ZiraPHP\ServiceProvider\Config\ConfigInterface;
 final class SiteController
 {
     private const SLUG = '{slug:[a-z0-9]+(?:-[a-z0-9]+)*}';
-    private const PER_PAGE = 10;
 
     public function __construct(
         private readonly SiteRenderer $renderer,
         private readonly TermService $terms,
         private readonly Responder $responder,
         private readonly ConfigInterface $config,
+        private readonly SiteSettings $site,
     ) {
     }
 
@@ -36,7 +37,7 @@ final class SiteController
         $page = self::pageNumber($request);
         $result = Post::visible(Post::TYPE_POST)->with('author')
             ->orderByDesc('published_at')->orderByDesc('id')
-            ->paginate(self::PER_PAGE, $page);
+            ->paginate($this->site->postsPerPage(), $page);
         self::assertPageExists($page, $result->lastPage());
 
         return $this->renderer->renderList($result->items, ['page' => $page, 'last_page' => $result->lastPage()], $request->getUri()->getPath());
@@ -59,7 +60,7 @@ final class SiteController
         $ids = $this->terms->postIdsWith($term);
         $query = Post::visible(Post::TYPE_POST)->with('author')->orderByDesc('published_at')->orderByDesc('id');
         $query->whereIn('id', $ids === [] ? [0] : $ids);
-        $result = $query->paginate(self::PER_PAGE, $page);
+        $result = $query->paginate($this->site->postsPerPage(), $page);
         self::assertPageExists($page, $result->lastPage());
 
         return $this->renderer->renderList(
@@ -78,7 +79,7 @@ final class SiteController
     public function feed(): ResponseInterface
     {
         $base = rtrim($this->config->string('app.url', 'http://localhost:8080'), '/');
-        $name = $this->config->string('app.name', 'Zenith CMS');
+        $name = $this->site->name();
         $posts = Post::visible(Post::TYPE_POST)->orderByDesc('published_at')->limit(20)->get();
 
         $xml = new \XMLWriter();

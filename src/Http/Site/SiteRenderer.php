@@ -9,6 +9,7 @@ use Zenith\Domain\Content\ContentSanitizer;
 use Zenith\Domain\Content\Post;
 use Zenith\Domain\Content\Term;
 use Zenith\Domain\Content\TermService;
+use Zenith\Domain\Settings\SiteSettings;
 use Zenith\Extension\Hooks\Filter;
 use Zenith\Extension\Hooks\Hooks;
 use ZiraPHP\ServiceProvider\Config\ConfigInterface;
@@ -26,6 +27,7 @@ final class SiteRenderer
         private readonly TermService $terms,
         private readonly ConfigInterface $config,
         private readonly Hooks $hooks,
+        private readonly SiteSettings $site,
     ) {
     }
 
@@ -78,7 +80,7 @@ final class SiteRenderer
             'archive' => $archive,
             'seo' => $this->seo(
                 title: $title,
-                description: $archive['description'] ?? null,
+                description: $archive !== null ? ($archive['description'] ?? null) : $this->site->tagline(),
                 path: $pagination['page'] > 1 ? $path . '?page=' . $pagination['page'] : $path,
                 image: null,
                 type: 'website',
@@ -124,6 +126,7 @@ final class SiteRenderer
             'type' => $type,
             'noindex' => $noindex,
             'site_name' => $siteName,
+            'site_tagline' => $this->site->tagline(),
         ];
         $filtered = $this->hooks->applyFilters(Filter::SITE_SEO, $seo);
 
@@ -133,6 +136,6 @@ final class SiteRenderer
 
     private function siteName(): string
     {
-        return $this->config->string('app.name', 'Zenith CMS');
+        return $this->site->name();
     }
 }

@@ -12,3 +12,4 @@
 /public/uploads/*
 !/public/uploads/.htaccess
 /var/testing/
+/dist/

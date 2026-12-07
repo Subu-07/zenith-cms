@@ -18,6 +18,8 @@
     ],
     "require": {
         "php": ">=8.2",
+        "ext-fileinfo": "*",
+        "ext-mbstring": "*",
         "ext-pdo": "*",
         "symfony/dotenv": "^7.4",
         "symfony/html-sanitizer": "^7.4.24",
@@ -37,6 +39,10 @@
         "phpstan/phpstan-phpunit": "^2.0",
         "phpunit/phpunit": "^11.5",
         "ziraphp/debugbar": "^0.1"
+    },
+    "suggest": {
+        "ext-gd": "Makes thumbnail and medium-size copies of uploaded images",
+        "ext-exif": "Turns uploaded photos upright"
     },
     "autoload": {
         "psr-4": {

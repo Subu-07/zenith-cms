@@ -6,8 +6,29 @@ All notable changes to Zenith CMS are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
+The first release.
+
 ### Added
 
+- Read-only JSON content API at `/api/v1`: posts, pages, categories, tags and
+  (with a token) media, with pagination, category, tag and title filters, JSON
+  errors, CORS and short public caching. Settings in `config/zenith.php` (`api`).
+- API tokens, created and revoked under Profile in the admin panel. A token is
+  shown once and stored as a hash; it reads the drafts its user may edit.
+- `api.post` filter, so plugins can change the API's JSON for posts and pages.
+- Settings page in the admin panel: site name, tagline and posts per page.
+  Themes can show the tagline (`seo.site_tagline`), and it describes the home page.
+- Web installer at `/install`: checks the server, creates the tables, roles,
+  site name and first administrator, then switches itself off. Until then,
+  pages redirect to it. `INSTALL_TOKEN` in `.env` locks it on public servers.
+- Release archives (`bin/build-release`, attached to GitHub releases) with the
+  built admin panel and production dependencies.
+- Documentation: installation (Apache, nginx and Caddy examples), content API,
+  and a docs index.
+- `public/.htaccess` passes the `Authorization` header to PHP and refuses
+  hidden files.
 - Project foundation on ZiraPHP, with a layered `src/` (Domain, Http,
   Infrastructure, Console) and CI.
 - Users, roles (administrator, editor, author) and permissions.
@@ -44,3 +65,6 @@ All notable changes to Zenith CMS are documented here. The format follows
 - Guides: `docs/themes.md` and `docs/plugins.md`.
 - A router script for PHP's built-in server, so `composer serve` passes paths
   such as `/feed.xml` to Zenith.
+
+[Unreleased]: https://github.com/Subu-07/zenith-cms/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Subu-07/zenith-cms/releases/tag/v0.1.0

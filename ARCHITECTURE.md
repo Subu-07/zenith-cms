@@ -6,12 +6,14 @@ depend only on the layers below it.
 ```
 src/
   Domain/            business rules; no HTTP code
-    Users/           User, Role, Permission, UserService, AuthService, LoginThrottle
+    Users/           User, Role, Permission, UserService, AuthService, LoginThrottle,
+                     ApiToken, ApiTokenService
     Content/         Post (posts and pages), Term, Revision, ContentService, TermService,
                      ContentPolicy, ContentSanitizer, Slugger; Event/ PostSaved, PostDeleted
     Media/           Media, MediaService, MediaPolicy, ImageResizer, MediaStorage (interface);
                      Event/ MediaUploaded, MediaDeleted
-    Settings/        Settings: site settings stored as JSON in the settings table
+    Settings/        Settings: site settings stored as JSON in the settings table;
+                     SiteSettings: name, tagline, posts per page
     Exception/       ValidationException (field => message)
   Extension/         how themes and plugins change Zenith
     Hooks/           Hooks (events and filters), Filter (the filter names)
@@ -21,18 +23,23 @@ src/
   Http/              everything that answers a request
     Admin/           admin panel controllers (Impulse pages, JSON form responses)
       Support/       AdminResponder, AdminProps (shared page props), AdminMenu, Flash
+    Api/             the read-only content API at /api/v1: ApiMiddleware (tokens, CORS,
+                     JSON errors), ApiPresenter (JSON shapes), one controller per resource
     Auth/            Guard: the signed-in user in the session
+    Install/         the web installer at /install, and RedirectToInstaller
     Middleware/      Authenticate
     Site/            the public website: SiteController, SiteRenderer, ThemeAssetController
   Infrastructure/    adapters to the outside world
     Session/         SessionInterface, NativeSession, ArraySession (tests)
     Storage/         LocalMediaStorage: uploads in public/uploads
+    Install/         Installer: server checks, migrations, first administrator
   Console/           zenith:install, zenith:user:create
   Provider/          ZenithServiceProvider wires it all together
 themes/              site themes (default, midnight); see docs/themes.md
 plugins/             plugins (reading-time); see docs/plugins.md
 resources/admin/     Vue 3 admin panel (built with Vite into public/build)
-templates/           Twig: admin/app.html.twig (admin shell) and error pages
+templates/           Twig: admin/app.html.twig (admin shell), install/ and error pages
+bin/                 dev-router.php (for "composer serve"), build-release (release archives)
 database/migrations/ schema
 config/              configuration; config/testing/ overrides it for PHPUnit
 ```
@@ -40,13 +47,15 @@ config/              configuration; config/testing/ overrides it for PHPUnit
 Layers from the bottom: Domain, Infrastructure, Extension, Http. Domain code
 announces what happened with PSR-14 events and knows nothing about plugins.
 
-Planned: `Http/Api` for the content API.
+Routes load in this order, because the first matching route wins: admin,
+installer, plugins, API, then the site, whose `/{slug}` route matches any
+top-level path.
 
 ## Rules
 
 1. **Domain code has no HTTP code.** Services such as `UserService` take arrays
    and models, enforce every rule, and throw `ValidationException`. The admin
-   panel, the console and (later) the API all call the same services, so a rule
+   panel, the console and the API all call the same services, so a rule
    cannot be skipped by using another entry point.
 2. **Permissions, not roles, in code.** Code checks `$user->can(Permission::USERS_MANAGE)`.
    Roles are rows in the `roles` table with a JSON list of permissions, so sites

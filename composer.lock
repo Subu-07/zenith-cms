@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5d50c120fd62b449a8a1ffc3c98eff6f",
+    "content-hash": "36b199551979f5b6f529d7e34b6d683e",
     "packages": [
         {
             "name": "league/uri",
@@ -4463,6 +4463,8 @@
     "prefer-lowest": false,
     "platform": {
         "php": ">=8.2",
+        "ext-fileinfo": "*",
+        "ext-mbstring": "*",
         "ext-pdo": "*"
     },
     "platform-dev": {},

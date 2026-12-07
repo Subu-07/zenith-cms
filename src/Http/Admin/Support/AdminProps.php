@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace Zenith\Http\Admin\Support;
 
 use Psr\Http\Message\ServerRequestInterface;
+use Zenith\Domain\Settings\SiteSettings;
 use Zenith\Domain\Users\User;
 use Zenith\Http\Auth\Guard;
 use Zenith\Zenith;
 use ZiraPHP\Impulse\SharedPropsInterface;
 use ZiraPHP\Security\Csrf\CsrfTokenManager;
-use ZiraPHP\ServiceProvider\Config\ConfigInterface;
 
 /** Props every admin page gets: the site, the signed-in user, the menu, the CSRF token and flash messages. */
 final class AdminProps implements SharedPropsInterface
 {
     public function __construct(
-        private readonly ConfigInterface $config,
+        private readonly SiteSettings $site,
         private readonly CsrfTokenManager $csrf,
         private readonly AdminMenu $menu,
         private readonly Flash $flash,
@@ -30,7 +30,7 @@ final class AdminProps implements SharedPropsInterface
 
         return [
             'app' => [
-                'name' => $this->config->string('app.name', 'Zenith CMS'),
+                'name' => $this->site->name(),
                 'version' => Zenith::VERSION,
             ],
             'auth' => $user === null ? null : [

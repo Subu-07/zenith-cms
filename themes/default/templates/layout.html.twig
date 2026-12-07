@@ -24,7 +24,10 @@
     {% endif %}
     <header class="site-header">
         <div class="wrap">
-            <a class="site-name" href="/">{{ seo.site_name }}</a>
+            <div class="site-brand">
+                <a class="site-name" href="/">{{ seo.site_name }}</a>
+                {% if seo.site_tagline|default(null) %}<span class="site-tagline">{{ seo.site_tagline }}</span>{% endif %}
+            </div>
             <nav aria-label="Site">
                 {% for item in site_nav() %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
             </nav>

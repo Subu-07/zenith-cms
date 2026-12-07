@@ -32,6 +32,9 @@ final class Filter
     /** string $html: HTML after the body of a post. Arguments: array $post. */
     public const POST_AFTER = 'post.after';
 
+    /** array $data: a post or page as the content API returns it. Arguments: Post $post. */
+    public const API_POST = 'api.post';
+
     private function __construct()
     {
     }

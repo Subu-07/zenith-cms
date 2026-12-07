@@ -5,6 +5,7 @@ a, .post-card h2 a:hover { color: #a5b4fc; }
 .site-header, .site-footer { border-color: #232836; }
 .site-header nav a { color: #9aa3b5; }
 .site-header nav a:hover, .post-card h2 a { color: #fff; }
+.site-tagline { color: #7d869a; }
 .site-footer, .meta, .lead { color: #8b93a5; }
 
 .post-card { border-color: #1c212d; }

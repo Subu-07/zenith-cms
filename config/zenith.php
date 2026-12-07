@@ -2,11 +2,28 @@
 
 declare(strict_types=1);
 
+use ZiraPHP\ServiceProvider\Config\Env;
+
 return [
+    'install' => [
+        // When set, the web installer needs /install?token=<this value>. Use it on
+        // public servers, so nobody else can install the site before you do.
+        'token' => Env::get('INSTALL_TOKEN', ''),
+    ],
+
     'login' => [
         // Failed sign-ins allowed per email address and IP address before a lockout.
         'max_attempts' => 5,
         'lockout_seconds' => 900,
+    ],
+
+    'api' => [
+        // The read-only JSON content API at /api/v1.
+        'enabled' => true,
+        // When true, every API request needs a token (create one under Profile in the admin).
+        'require_token' => false,
+        // Sites whose browser scripts may read the API. ['*'] allows any site.
+        'cors_origins' => ['*'],
     ],
 
     'users' => [

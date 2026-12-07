@@ -12,6 +12,7 @@ use Psr\Http\Message\ResponseInterface;
 use Zenith\Domain\Users\Role;
 use Zenith\Domain\Users\User;
 use Zenith\Domain\Users\UserService;
+use Zenith\Infrastructure\Install\Installer;
 use ZiraPHP\Core\Application;
 use ZiraPHP\Orm\Migration\Migrator;
 use ZiraPHP\Security\Csrf\CsrfTokenManager;
@@ -37,6 +38,8 @@ abstract class TestCase extends BaseTestCase
         $this->app()->boot();
         $this->service(Migrator::class)->run();
         Role::ensureDefaults();
+        // Tests run against an installed site, unless they forget this setting.
+        $this->service(Installer::class)->markInstalled();
     }
 
     protected function app(): Application

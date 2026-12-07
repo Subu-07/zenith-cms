@@ -32,9 +32,21 @@
 - [x] Events (PSR-14) and filters for content, rendering and the admin menu
 - [x] An example plugin (Reading time) and guides for theme and plugin authors
 
-## Phase 5: API and release
+## Phase 5: API and release (done)
 
-- Read-only JSON content API (`/api/v1`) with API tokens
-- Web installer (`/install`)
-- Built admin assets shipped in release archives, so installs need no Node.js
-- Documentation site, `v0.1.0` release
+- [x] Read-only JSON content API (`/api/v1`) with API tokens
+- [x] Site settings: name, tagline, posts per page
+- [x] Web installer (`/install`)
+- [x] Release archives with the built admin panel and `vendor/`, so installs need no Node.js or Composer
+- [x] Documentation in `docs/`, `v0.1.0` release
+
+## Ideas after 0.1.0
+
+Not promised; open an issue to discuss or help.
+
+- Writing through the API (create and update posts with a token)
+- Menus edited in the admin panel
+- Comments, with moderation
+- An XML sitemap
+- Translations of the admin panel
+- More storage drivers for media (S3-compatible), as plugins

@@ -8,7 +8,8 @@ return [
     // POST, PUT, PATCH and DELETE request.
     'middleware' => ['headers', 'csrf'],
     'csrf' => [
-        'except' => [],   // e.g. '/webhooks/*'
+        // The content API is read-only and uses bearer tokens, not the session cookie.
+        'except' => ['/api/v1/*'],
     ],
     'hashing' => [
         'algorithm' => 'default',

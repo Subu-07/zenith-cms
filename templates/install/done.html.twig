@@ -1,0 +1,13 @@
+{% extends 'install/layout.html.twig' %}
+
+{% block title %}Zenith CMS is installed{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <p class="alert alert-ok" role="status">Zenith CMS is installed.</p>
+        <h1>You're all set</h1>
+        <p>Sign in as <strong>{{ email }}</strong> to write your first post, pick a theme and switch on plugins.</p>
+        <p class="muted">The installer is now switched off.</p>
+        <p><a class="button" href="/admin/login">Go to the admin panel</a> &nbsp; <a href="/">View the site</a></p>
+    </div>
+{% endblock %}

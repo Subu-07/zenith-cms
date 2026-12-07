@@ -110,10 +110,11 @@ $plugin->hooks()->addFilter(Filter::POST_META, function (string $html, array $po
 | `Filter::SITE_HEAD` (`site.head`) | HTML for the end of `<head>` | `array $seo` |
 | `Filter::SITE_FOOTER` (`site.footer`) | HTML for the end of `<body>` | |
 | `Filter::SITE_NAV` (`site.nav`) | The navigation: a list of `['label' => ..., 'url' => ...]` | |
-| `Filter::SITE_SEO` (`site.seo`) | `title`, `description`, `canonical`, `image`, `type`, `noindex`, `site_name` | |
+| `Filter::SITE_SEO` (`site.seo`) | `title`, `description`, `canonical`, `image`, `type`, `noindex`, `site_name`, `site_tagline` | |
 | `Filter::CONTENT_HTML` (`content.html`) | The body of a post or page, before it is shown | `Post $post` |
 | `Filter::POST_META` (`post.meta`) | HTML after a post's date and author | `array $post` |
 | `Filter::POST_AFTER` (`post.after`) | HTML after a post's body | `array $post` |
+| `Filter::API_POST` (`api.post`) | The JSON of a post or page in the [content API](api.md); add or remove fields | `Post $post` |
 
 HTML returned by a filter is printed as it is. **Escape anything you did not
 write yourself**, for example with `htmlspecialchars()`.

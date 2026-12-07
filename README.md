@@ -4,14 +4,11 @@ An open-source content management system built on
 [ZiraPHP](https://github.com/Subu-07/ZiraPHP). Zenith runs a themed website and
 a JSON content API from the same content, managed in a fast Vue admin panel.
 
-> **Status: early development (0.1.0-dev).** Phases 1 to 4 (users, roles,
-> the admin panel, content, media, themes and plugins) are done. The content
-> API and the first release come next.
-> See the [roadmap](docs/roadmap.md).
+> **Status: 0.1.0, the first release.** Zenith is young: expect changes before
+> 1.0, and read the [changelog](CHANGELOG.md) before upgrading.
+> See the [roadmap](docs/roadmap.md) and the [documentation](docs/README.md).
 
 ## Features
-
-**Available now**
 
 - Admin panel in Vue 3, served by [`ziraphp/impulse`](https://github.com/Subu-07/ziraphp-impulse):
   page changes without full reloads, and no separate admin API to maintain.
@@ -34,7 +31,6 @@ a JSON content API from the same content, managed in a fast Vue admin panel.
   and featured images. The library shows where each file is used.
 - Safe uploads: the file type is detected from the content, files get random
   names, and SVG and scripts are refused.
-
 - Themes with Twig templates, switchable in the admin panel. Child themes
   change only what they need; two themes ship with Zenith (Default and Midnight).
   See [writing a theme](docs/themes.md).
@@ -42,17 +38,30 @@ a JSON content API from the same content, managed in a fast Vue admin panel.
   entries. A failing plugin is skipped and reported, not fatal. See
   [writing a plugin](docs/plugins.md); a Reading time plugin ships as an example.
 
-**Planned for 0.1.0:** a read-only content API and a web installer.
+- A read-only JSON content API at `/api/v1` for posts, pages, categories, tags
+  and media, with pagination, filters, CORS and per-user API tokens. See the
+  [API documentation](docs/api.md).
+- Site settings in the admin panel: name, tagline and posts per page.
+- A web installer at `/install`, and release archives that include everything,
+  so a site needs neither Composer nor Node.js.
 
 ## Requirements
 
 - PHP 8.2 or newer with `pdo_sqlite`, or another PDO driver (MySQL/MariaDB or
-  PostgreSQL), plus `fileinfo` and `gd` (for image thumbnails; `exif` is used
-  to turn photos upright when available)
-- Composer 2
-- Node.js 20 or newer, to build the admin panel
+  PostgreSQL), plus `mbstring`, `fileinfo` and `gd` (for image thumbnails;
+  `exif` is used to turn photos upright when available)
+- To install from source: Composer 2, and Node.js 20 or newer to build the
+  admin panel
 
 ## Install
+
+**For a website**, download the latest archive from the
+[releases page](https://github.com/Subu-07/zenith-cms/releases), unpack it,
+point your web server at `public/` and open `/install` in your browser.
+[Installing Zenith CMS](docs/installation.md) has the details and web server
+examples.
+
+**From source:**
 
 ```shell
 git clone https://github.com/Subu-07/zenith-cms.git

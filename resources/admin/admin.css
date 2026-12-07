@@ -130,6 +130,7 @@ input:focus, select:focus, .button:focus-visible, .nav-link:focus-visible, .icon
 
 .alert { margin: 0; padding: 10px 14px; border-radius: 6px; }
 .alert-error { background: #fdecec; color: var(--danger); }
+.alert-success { background: #e6f4ec; color: var(--success); }
 
 .flash {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -349,3 +350,13 @@ input[type="datetime-local"] { width: 100%; padding: 8px 10px; border: 1px solid
 .plugin-table td:first-child { white-space: normal; }
 .plugin-table td p { margin: 4px 0 0; }
 .badge-failed { background: #fde8e8; color: var(--danger); }
+
+/* API tokens on the profile page */
+.token-section { margin-top: 24px; }
+.token-section h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.token-section .table { margin-top: 16px; }
+.token-form { margin-top: 12px; }
+.new-token p { margin: 0 0 8px; }
+.new-token-row { display: flex; gap: 8px; }
+.new-token-row input { flex: 1; font-family: ui-monospace, monospace; }
+.input-narrow { max-width: 120px; }

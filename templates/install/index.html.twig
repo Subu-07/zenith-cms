@@ -1,0 +1,71 @@
+{% extends 'install/layout.html.twig' %}
+
+{% block content %}
+    {% if locked %}
+        <div class="card">
+            <h1>The installer is locked</h1>
+            <p>This site has an install token. Open the installer with it:</p>
+            <p><code>/install?token=…</code></p>
+            <p class="muted">The token is the value of <code>INSTALL_TOKEN</code> in the site's <code>.env</code> file.</p>
+        </div>
+    {% else %}
+        <div class="card">
+            <h1>Install Zenith CMS</h1>
+            <p class="muted">Check the server, name your site and create the first administrator. It takes a minute.</p>
+        </div>
+
+        <section class="card" aria-labelledby="checks-heading">
+            <h2 id="checks-heading">1. Server check</h2>
+            <ul class="checks">
+                {% for check in requirements %}
+                    <li class="{{ check.ok ? 'ok' : (check.required ? 'fail' : 'warn') }}">
+                        <span class="mark" aria-hidden="true">{{ check.ok ? '✓' : (check.required ? '✗' : '!') }}</span>
+                        <span>
+                            {{ check.label }}
+                            <span class="visually-hidden">{{ check.ok ? '(passed)' : (check.required ? '(failed)' : '(warning)') }}</span>
+                            {% if check.detail %}<span class="detail">{{ check.detail }}</span>{% endif %}
+                        </span>
+                    </li>
+                {% endfor %}
+                <li class="{{ database_error is null ? 'ok' : 'fail' }}">
+                    <span class="mark" aria-hidden="true">{{ database_error is null ? '✓' : '✗' }}</span>
+                    <span>
+                        Database connection ({{ database }})
+                        {% if database_error is not null %}
+                            <span class="detail">{{ database_error }}</span>
+                            <span class="detail">Check the DB_* settings in <code>.env</code> (copy <code>.env.example</code> if there is none), then reload this page.</span>
+                        {% endif %}
+                    </span>
+                </li>
+            </ul>
+        </section>
+
+        <form class="card" method="post" action="/install" novalidate aria-labelledby="site-heading">
+            {{ csrf_field() }}
+            {% if token %}<input type="hidden" name="token" value="{{ token }}">{% endif %}
+            <h2 id="site-heading">2. Your site</h2>
+            {% if message %}<p class="alert" role="alert">{{ message }}</p>{% endif %}
+            {% if errors is not empty %}<p class="alert" role="alert">Please correct the highlighted fields.</p>{% endif %}
+
+            {% set fields = [
+                {name: 'site_name', label: 'Site name', type: 'text', autocomplete: 'off'},
+                {name: 'name', label: 'Your name', type: 'text', autocomplete: 'name'},
+                {name: 'email', label: 'Your email address', type: 'email', autocomplete: 'email'},
+                {name: 'password', label: 'Password', type: 'password', autocomplete: 'new-password'},
+                {name: 'password_confirmation', label: 'Password again', type: 'password', autocomplete: 'new-password'},
+            ] %}
+            {% for field in fields %}
+                <div class="field">
+                    <label for="{{ field.name }}">{{ field.label }}</label>
+                    <input id="{{ field.name }}" name="{{ field.name }}" type="{{ field.type }}" autocomplete="{{ field.autocomplete }}" required
+                        {% if field.type != 'password' %}value="{{ input[field.name]|default('') }}"{% endif %}
+                        {% if errors[field.name] is defined %}aria-invalid="true" aria-describedby="{{ field.name }}-error"{% endif %}>
+                    {% if errors[field.name] is defined %}<p class="error" id="{{ field.name }}-error">{{ errors[field.name] }}</p>{% endif %}
+                </div>
+            {% endfor %}
+            <p class="muted">You sign in to the admin panel with this email address and password. Use at least 10 characters.</p>
+
+            <button type="submit" {{ ready and database_error is null ? '' : 'disabled' }}>Install Zenith CMS</button>
+        </form>
+    {% endif %}
+{% endblock %}

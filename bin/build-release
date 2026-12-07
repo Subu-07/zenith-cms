@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+#
+# Builds the release archives in dist/:
+#
+#   dist/zenith-cms-<version>.zip
+#   dist/zenith-cms-<version>.tar.gz
+#
+# Each holds the committed files (minus those marked export-ignore in
+# .gitattributes), the built admin panel and the PHP dependencies without
+# development tools, so installing needs neither Composer nor Node.js.
+#
+# Usage: bin/build-release [version]    (default: the version in src/Zenith.php)
+# Needs: git, composer, npm, zip and tar. Builds what is committed at HEAD.
+
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+version="${1:-$(sed -n "s/.*VERSION = '\([^']*\)'.*/\1/p" src/Zenith.php)}"
+version="${version#v}"
+if [ -z "$version" ]; then
+    echo "Could not read the version from src/Zenith.php." >&2
+    exit 1
+fi
+
+name="zenith-cms-$version"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+target="$work/$name"
+
+echo "Building $name"
+
+# 1. The admin panel. It imports the Impulse client from vendor/, so the
+#    PHP dependencies must be installed first.
+if [ ! -d vendor/ziraphp/impulse ]; then
+    composer install --no-interaction --no-progress
+fi
+npm ci --no-audit --no-fund
+npm run build
+
+# 2. The committed files at HEAD.
+mkdir -p "$target"
+git archive --format=tar HEAD | tar -x -C "$target"
+
+# 3. The built admin panel, which git does not track.
+mkdir -p "$target/public/build"
+cp -R public/build/. "$target/public/build/"
+
+# 4. PHP dependencies without development tools.
+(cd "$target" && composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts)
+
+# 5. A production .env: no debug output. The web installer checks the rest.
+sed -e 's/^APP_ENV=.*/APP_ENV=production/' \
+    -e 's/^APP_DEBUG=.*/APP_DEBUG=false/' \
+    -e 's/^LOG_LEVEL=.*/LOG_LEVEL=warning/' \
+    "$target/.env.example" > "$target/.env"
+
+# 6. Archives.
+mkdir -p dist
+rm -f "dist/$name.zip" "dist/$name.tar.gz"
+(cd "$work" && zip -qr "$root/dist/$name.zip" "$name")
+tar -czf "dist/$name.tar.gz" -C "$work" "$name"
+
+echo "Done:"
+ls -lh "dist/$name.zip" "dist/$name.tar.gz"
