@@ -4,6 +4,9 @@ An open-source content management system built on
 [ZiraPHP](https://github.com/Subu-07/ZiraPHP). Zenith runs a themed website and
 a JSON content API from the same content, managed in a fast Vue admin panel.
 
+**Documentation: <https://subu-07.github.io/zenith-cms/>**. New here? Start with
+[Build your first site](docs/getting-started.md).
+
 > **Status: 0.1.0, the first release.** Zenith is young: expect changes before
 > 1.0, and read the [changelog](CHANGELOG.md) before upgrading.
 > See the [roadmap](docs/roadmap.md) and the [documentation](docs/README.md).

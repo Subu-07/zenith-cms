@@ -112,7 +112,7 @@ server {
 
 ### Caddy
 
-```caddy
+```text
 example.com {
     root * /var/www/zenith/public
     php_fastcgi unix//run/php/php8.3-fpm.sock

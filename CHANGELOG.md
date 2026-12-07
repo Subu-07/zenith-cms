@@ -6,6 +6,12 @@ All notable changes to Zenith CMS are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Documentation website (VitePress, published to GitHub Pages) with search.
+- "Build your first site" guide: install, content, a child theme, a plugin and
+  reading posts through the API.
+
 ## [0.1.0] - 2026-12-07
 
 The first release.

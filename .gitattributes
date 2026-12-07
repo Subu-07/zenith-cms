@@ -11,3 +11,10 @@
 /phpstan.neon.dist export-ignore
 /phpunit.xml.dist export-ignore
 /bin/build-release export-ignore
+
+# The documentation site tooling (the Markdown files stay in the archives).
+/docs/.vitepress export-ignore
+/docs/public export-ignore
+/docs/index.md export-ignore
+/docs/package.json export-ignore
+/docs/package-lock.json export-ignore
